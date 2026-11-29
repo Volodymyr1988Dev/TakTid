@@ -163,7 +163,7 @@ export default {
     suggestions: 'Suggestions',
     internal: 'Internal',
     absence: 'Absence',
-    saved: 'Saved'
+    saved: 'Saved',
   },
 
   calculator: {

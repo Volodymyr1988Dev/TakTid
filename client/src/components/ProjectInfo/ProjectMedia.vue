@@ -463,7 +463,7 @@ function openReceiptInput(): void {
         :aria-pressed="Boolean(currentViewerImage.isBookmarked)"
         @click.stop="handleToggleBookmark(currentViewerImage)"
       >
-        {{ currentViewerImage.isBookmarked ? '🔖' : '▯' }}
+        {{ currentViewerImage.isBookmarked ? '🔖' : '♧' }}
       </button>
 
       <button
