@@ -204,7 +204,7 @@ export class ProjectImagesService {
     const images = await this.imageRepo.find({
       where: { project: { id: projectId } },
     });
-    /*
+
     await Promise.all(
       images.map(async (image) => {
         try {
@@ -226,17 +226,14 @@ export class ProjectImagesService {
     //if (!image) { throw new NotFoundException('Image not found')}
     if (!image) return;
 
-    /*
+    //await cloudinary.uploader.destroy(image.publicId);
     try {
       await cloudinary.uploader.destroy(image.publicId);
     } catch (e) {
       console.warn('Cloudinary delete failed:', image.publicId, e);
     }
 
-    await this.imageRepo.remove(image);*/
-
-    await deleteCloudinaryAsset(image.publicId);
-    await this.imageRepo.delete({ id: image.id });
+    await this.imageRepo.remove(image);
   }
   private uploadToCloudinary(
     buffer: Buffer,
