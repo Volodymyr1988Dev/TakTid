@@ -7,6 +7,7 @@ export default {
     back: 'Back',
     create: 'Create',
     loading: 'Loading...',
+    loadMore: 'Load more',
     error: 'Something went wrong',
     yes: 'Yes',
     no: 'No',
@@ -325,7 +326,17 @@ photos: {
     liked: 'Liked',
     bookmarked: 'Bookmarked',
     noLikedImages: 'You haven\'t liked any photos yet',
-    noBookmarkedImages: 'You haven\'t saved any photos yet'
+    noBookmarkedImages: 'You haven\'t saved any photos yet',
+    loading: 'Loading photos...',
+    loadingMore: 'Loading...',
+    loadMore: 'Load more',
+    retry: 'Try again',
+    loadError: 'Failed to load photos. Please try again.',
+    openPhoto: 'Open photo',
+    closeViewer: 'Close photo viewer',
+    photoAlt: 'Project photo',
+    viewerPhotoAlt: 'Project photo in fullscreen view',
+    showing: 'Showing {shown} of {total}',
   },
 
 }

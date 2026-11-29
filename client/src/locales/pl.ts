@@ -6,6 +6,7 @@ export default {
     back: 'Wstecz',
     create: 'Utwórz',
     loading: 'Ładowanie...',
+    loadMore: 'Załaduj więcej',
     error: 'Coś poszło nie tak',
     yes: 'Tak',
     no: 'Nie',
@@ -327,5 +328,15 @@ export default {
     bookmarked: 'Zapisane',
     noLikedImages: 'Nie polubione żadne zdjęcia',
     noBookmarkedImages: 'Nie zapisane żadne zdjęcia',
+    loading: 'Ładowanie zdjęć...',
+    loadingMore: 'Ładowanie...',
+    loadMore: 'Załaduj więcej',
+    retry: 'Spróbuj ponownie',
+    loadError: 'Nie udało się załadować zdjęć. Proszę spróbować ponownie.',
+    openPhoto: 'Otwórz zdjęcie',
+    closeViewer: 'Zamknij przeglądarkę zdjęć',
+    photoAlt: 'Zdjęcie projektu',
+    viewerPhotoAlt: 'Zdjęcie projektu w widoku na pełnym ekranie',
+    showing: 'Pokazuje {current} z {total}',
   }
 }

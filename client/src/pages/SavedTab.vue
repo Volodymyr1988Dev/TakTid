@@ -17,7 +17,9 @@ import { useImageViewer } from '../components/composables/projectInfo/useImageVi
 
 import type { ProjectImage } from '../types/ProjectImage.type'
 import type { ViewerItem } from '../types/ViewerItem'
+import { useI18n } from 'vue-i18n'
 
+const { t } = useI18n()
 type SavedMode = 'likes' | 'bookmarks'
 type InteractionType = 'like' | 'bookmark'
 
@@ -186,7 +188,7 @@ async function loadImages(
   } catch (err) {
     if (currentRequestId === requestId) {
       console.error('Failed to load saved images:', err)
-      error.value = 'Не вдалося завантажити фотографії. Спробуй ще раз.'
+      error.value = t('saved.loadError')
     }
   } finally {
     if (currentRequestId === requestId) {
@@ -331,7 +333,7 @@ onBeforeUnmount(() => {
 <template>
   <section class="saved-tab">
     <header class="saved-header">
-      <h2>Збережене</h2>
+      <h2>{{ t('saved.title') }}</h2>
 
       <div class="saved-switch">
         <button
@@ -340,7 +342,7 @@ onBeforeUnmount(() => {
           @click="mode = 'likes'"
         >
           <span class="switch-icon">♥</span>
-          Вподобані
+          {{ t('saved.liked') }}
         </button>
 
         <button
@@ -349,7 +351,7 @@ onBeforeUnmount(() => {
           @click="mode = 'bookmarks'"
         >
           <span class="switch-icon">▮</span>
-          Закладки
+            {{ t('saved.bookmarked') }}
         </button>
       </div>
     </header>
@@ -358,7 +360,7 @@ onBeforeUnmount(() => {
       v-if="loading && !images.length"
       class="saved-status"
     >
-      Завантаження...
+      {{ t('photos.loading') }}
     </div>
 
     <div
@@ -371,7 +373,7 @@ onBeforeUnmount(() => {
         class="retry-button"
         @click="retry"
       >
-        Спробувати ще раз
+        {{ t('photos.retry') }}
       </button>
     </div>
 
@@ -386,8 +388,8 @@ onBeforeUnmount(() => {
       <p>
         {{
           mode === 'likes'
-            ? 'Тут поки немає вподобаних фотографій'
-            : 'Тут поки немає збережених фотографій'
+            ? t('photos.noLikedImages')
+            : t('photos.noBookmarkedImages')
         }}
       </p>
     </div>
@@ -402,12 +404,12 @@ onBeforeUnmount(() => {
           <button
             type="button"
             class="image-open"
-            :aria-label="'Відкрити фотографію'"
+            :aria-label="image.isBookmarked ? t('photos.openPhoto') : t('photos.openPhoto')"
             @click="openImage(image)"
           >
             <img
               :src="image.url"
-              alt="Фото проєкту"
+              :alt="t('photos.photoAlt')"
               loading="lazy"
             />
           </button>
@@ -418,7 +420,7 @@ onBeforeUnmount(() => {
               class="image-action like-action"
               :class="{ selected: image.isLiked }"
               :disabled="isInteractionBusy(image.id, 'like')"
-              :aria-label="image.isLiked ? 'Прибрати вподобання' : 'Вподобати'"
+              :aria-label="image.isLiked ? t('photos.removeLike') : t('photos.addLike')"
               @click="handleLike(image)"
             >
               {{ image.isLiked ? '♥' : '♡' }}
@@ -429,7 +431,7 @@ onBeforeUnmount(() => {
               class="image-action bookmark-action"
               :class="{ selected: image.isBookmarked }"
               :disabled="isInteractionBusy(image.id, 'bookmark')"
-              :aria-label="image.isBookmarked ? 'Прибрати закладку' : 'Додати в закладки'"
+              :aria-label="image.isBookmarked ? t('photos.removeBookmark') : t('photos.addBookmark')"
               @click="handleBookmark(image)"
             >
               {{ image.isBookmarked ? '▮' : '▯' }}
@@ -452,11 +454,11 @@ onBeforeUnmount(() => {
         :disabled="loadingMore"
         @click="loadMore"
       >
-        {{ loadingMore ? 'Завантаження...' : 'Завантажити ще' }}
+        {{ loadingMore ? t('photos.loading') : t('photos.loadMore') }}
       </button>
-
+      <!-- Показано {{ images.length }} з {{ total }}-->
       <p class="saved-count">
-        Показано {{ images.length }} з {{ total }}
+        {{ t('photos.showing', { current: images.length, total }) }}
       </p>
     </template>
 
@@ -471,7 +473,7 @@ onBeforeUnmount(() => {
         <button
           type="button"
           class="viewer-close"
-          aria-label="Закрити"
+          aria-label="{{ t('photos.closeViewer') }}"
           @click="closeViewer"
         >
           ×
@@ -516,7 +518,7 @@ onBeforeUnmount(() => {
             :key="currentViewerItem.id"
             class="viewer-image"
             :src="currentViewerItem.url"
-            alt="Фото у повноекранному режимі"
+            alt="t('saved.viewerPhotoAlt')"
             :style="viewerImageStyle"
             draggable="false"
           />
