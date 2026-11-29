@@ -68,8 +68,8 @@ defineProps<{
   justify-content: space-around;
   align-items: center;
 
-  height: 56px;
-  padding: 4px 8px;
+  height: 55px;
+  padding: 5px 4px;
 
   background: transparent; /*#f6f5f2   var(--bg)  rgb(246, 245, 242)*/
   border-top: 1px solid #e2e8f0;
@@ -87,8 +87,8 @@ defineProps<{
   border: none;
   background: transparent;
 
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 12px;
+  font-weight: 450;
   color: #64748b;
 
   transition: all 0.15s ease;

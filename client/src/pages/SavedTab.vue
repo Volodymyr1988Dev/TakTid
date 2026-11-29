@@ -18,8 +18,14 @@ import { useImageViewer } from '../components/composables/projectInfo/useImageVi
 import type { ProjectImage } from '../types/ProjectImage.type'
 import type { ViewerItem } from '../types/ViewerItem'
 import { useI18n } from 'vue-i18n'
+import { downloadImage } from '../utils/downloadImage'
 
 const { t } = useI18n()
+
+const props = defineProps<{
+  isAdmin: boolean
+}>()
+
 type SavedMode = 'likes' | 'bookmarks'
 type InteractionType = 'like' | 'bookmark'
 
@@ -53,6 +59,7 @@ const viewer = useImageViewer()
 const {
   viewerOpen,
   viewerItems,
+  viewerIndex,
   currentViewerItem,
   scale,
   translateX,
@@ -123,6 +130,21 @@ function openImage(image: ProjectImage): void {
     getViewerItems(),
     index,
   )
+}
+
+async function handleViewerDownload(): Promise<void> {
+  if (!props.isAdmin || !currentImage.value) {
+    return
+  }
+
+  try {
+    await downloadImage(
+      currentImage.value.url,
+      currentImage.value.id,
+    )
+  } catch (error) {
+    console.error('Failed to download saved image:', error)
+  }
 }
 
 async function loadImages(
@@ -434,7 +456,16 @@ onBeforeUnmount(() => {
               :aria-label="image.isBookmarked ? t('photos.removeBookmark') : t('photos.addBookmark')"
               @click="handleBookmark(image)"
             >
-              {{ image.isBookmarked ? '▮' : '▯' }}
+              <svg
+                class="bookmark-icon"
+                :class="{ selected: image.isBookmarked }"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                >
+                <path
+                    d="M7 3.75h10a1.75 1.75 0 0 1 1.75 1.75v15L12 16l-6.75 4.5v-15A1.75 1.75 0 0 1 7 3.75Z"
+                />
+                </svg>
             </button>
           </div>
         </article>
@@ -473,17 +504,19 @@ onBeforeUnmount(() => {
         <button
           type="button"
           class="viewer-close"
-          aria-label="{{ t('photos.closeViewer') }}"
+          :aria-label="t('photos.closeViewer')"
           @click="closeViewer"
         >
           ×
         </button>
-
         <div class="viewer-counter">
+        {{ viewerIndex + 1 }} / {{ viewerItems.length }}
+        </div>
+        <!--<div class="viewer-counter">
           {{ viewerItems.findIndex(item => item.id === currentViewerItem?.id) + 1 }}
           /
           {{ viewerItems.length }}
-        </div>
+        </div>-->
 
         <button
           v-if="currentImage?.isLiked !== undefined"
@@ -503,10 +536,36 @@ onBeforeUnmount(() => {
           :class="{ selected: currentImage.isBookmarked }"
           :disabled="isInteractionBusy(currentImage.id, 'bookmark')"
           @click="handleViewerBookmark"
-        >
-          {{ currentImage.isBookmarked ? '▮' : '▯' }}
+        > <svg
+                class="bookmark-icon"
+                :class="{ selected: currentImage.isBookmarked }"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+            >
+                <path
+                d="M7 3.75h10a1.75 1.75 0 0 1 1.75 1.75v15L12 16l-6.75 4.5v-15A1.75 1.75 0 0 1 7 3.75Z"
+                />
+            </svg>
+            <!--{{ currentImage.isBookmarked ? '▮' : '▯' }}-->
         </button>
-
+        <button
+            v-if="isAdmin && currentImage"
+            type="button"
+            class="viewer-action viewer-download"
+            :aria-label="t('photos.download')"
+            :title="t('photos.download')"
+            @click.stop="handleViewerDownload"
+            >
+            <svg
+                viewBox="0 0 24 24"
+                class="download-icon"
+                aria-hidden="true"
+            >
+                <path
+                d="M12 3.5v11m0 0 4-4m-4 4-4-4M5 16.5v2.25A1.75 1.75 0 0 0 6.75 20.5h10.5A1.75 1.75 0 0 0 19 18.75V16.5"
+                />
+            </svg>
+        </button>
         <div
           class="viewer-stage"
           @touchstart="onTouchStart"
@@ -518,7 +577,7 @@ onBeforeUnmount(() => {
             :key="currentViewerItem.id"
             class="viewer-image"
             :src="currentViewerItem.url"
-            alt="t('saved.viewerPhotoAlt')"
+            :alt="t('photos.viewerPhotoAlt')"
             :style="viewerImageStyle"
             draggable="false"
           />
@@ -795,6 +854,43 @@ onBeforeUnmount(() => {
 .viewer-bookmark {
   right: 14px;
 }
+.bookmark-icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+  fill: transparent;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bookmark-icon.selected {
+  fill: currentColor;
+}
+
+.bookmark-action.selected {
+  color: #facc15;
+}
+
+.viewer-bookmark.selected {
+  color: #facc15;
+}
+
+.download-icon {
+  display: block;
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.viewer-download {
+  right: 114px;
+}
 
 @media (min-width: 700px) {
   .saved-tab {
@@ -805,6 +901,11 @@ onBeforeUnmount(() => {
   .saved-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 6px;
+  }
+}
+@media (max-width: 500px) {
+  .viewer-download {
+    right: 164px;
   }
 }
 </style>

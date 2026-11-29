@@ -30,7 +30,7 @@ const bottomTab = ref<'time' | 'projects' | 'list' | 'helpers' | 'stats' | 'save
   >
     Loading...
   </div>
-  <div class="page">
+  <div v-else class="page">
     <TimeTab v-if="bottomTab === 'time'"
     :is-admin="isAdmin" 
     />
@@ -58,7 +58,9 @@ const bottomTab = ref<'time' | 'projects' | 'list' | 'helpers' | 'stats' | 'save
       mode="helpers"
     />
     <StatsPage v-else-if="bottomTab === 'stats' && isAdmin" />
-    <SavedTab v-else-if="bottomTab === 'saved'" />
+    <SavedTab v-else-if="bottomTab === 'saved'" 
+      :is-admin="isAdmin"
+    />
     <BottomTabs
       v-model="bottomTab"
       :is-admin="isAdmin"
