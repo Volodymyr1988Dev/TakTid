@@ -6,6 +6,7 @@ export default {
     back: 'Înapoi',
     create: 'Creează',
     loading: 'Se încarcă...',
+    loadMore: 'Încarcă mai mult',
     error: 'Ceva nu a mers bine',
     yes: 'Da',
     no: 'Nu',
@@ -328,5 +329,15 @@ export default {
     bookmarked: 'Marcaje',
     noLikedImages: 'Nicio fotografie apreciată încă',
     noBookmarkedImages: 'Nicio fotografie salvată încă',
+    loading: 'Se încarcă fotografii...',
+    loadingMore: 'Se încarcă...',
+    loadMore: 'Încarcă mai mult',
+    retry: 'Încearcă din nou',
+    loadError: 'Încărcarea fotografiilor a eșuat. Te rugăm să încerci din nou.',
+    openPhoto: 'Deschide fotografia',
+    closeViewer: 'Închide vizualizatorul de fotografii',
+    photoAlt: 'Fotografie proiect',
+    viewerPhotoAlt: 'Fotografie proiect în vizualizare pe ecran complet',
+    showing: 'Se afișează {current} din {total}',
   }
 }

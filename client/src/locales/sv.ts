@@ -6,6 +6,7 @@ export default {
     back: 'Tillbaka',
     create: 'Skapa',
     loading: 'Laddar...',
+    loadMore: 'Ladda mer',
     error: 'Något gick fel',
     yes: 'Ja',
     no: 'Nej',
@@ -326,5 +327,15 @@ export default {
     bookmarked: 'Bokmärkta',
     noLikedImages: 'Du har inte gillat några foton ännu',
     noBookmarkedImages: 'Du har inte sparat några foton ännu',
+    loading: 'Laddar foton...',
+    loadingMore: 'Laddar...',
+    loadMore: 'Ladda mer',
+    retry: 'Försök igen',
+    loadError: 'Det gick inte att ladda foton. Försök igen.',
+    openPhoto: 'Öppna foto',
+    closeViewer: 'Stäng fotovisare',
+    photoAlt: 'Projektfoto',
+    viewerPhotoAlt: 'Projektfoto i fullskärmsläge',
+    showing: 'Visar {current} av {total}',
   }
 }

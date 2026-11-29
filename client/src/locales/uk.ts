@@ -6,6 +6,7 @@ export default {
     back: 'Назад',
     create: 'Створити',
     loading: 'Завантаження...',
+    loadMore: 'Завантажити ще',
     error: 'Щось пішло не так',
     yes: 'Так',
     no: 'Ні',
@@ -325,5 +326,15 @@ export default {
     bookmarked: 'Закладки',
     noLikedImages: 'Ти ще не вподобав жодної фотографії',
     noBookmarkedImages: 'У тебе ще немає закладок',
+    loading: 'Завантаження фотографій...',
+    loadingMore: 'Завантаження...',
+    loadMore: 'Завантажити ще',
+    retry: 'Спробувати знову',
+    loadError: 'Не вдалося завантажити фотографії. Спробуйте ще раз.',
+    openPhoto: 'Відкрити фото',
+    closeViewer: 'Закрити перегляд фото',
+    photoAlt: 'Фото проекту',
+    viewerPhotoAlt: 'Фото проекту в повноекранному режимі',
+    showing: 'Показано {current} з {total}',
   }
 }
