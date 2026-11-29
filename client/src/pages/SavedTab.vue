@@ -351,7 +351,7 @@ onBeforeUnmount(() => {
           @click="mode = 'bookmarks'"
         >
           <span class="switch-icon">▮</span>
-            {{ t('saved.bookmarked') }}
+            {{ t('photos.bookmarked') }}
         </button>
       </div>
     </header>
