@@ -159,6 +159,7 @@ export default {
     suggestions: 'Sugestii',
     internal: 'Intern',
     absence: 'Absență',
+    saved: 'Salvate',
   },
 
   calculator: {
@@ -302,5 +303,30 @@ export default {
     registerAbsence: 'Înregistrează absența',
     editTime: 'Editează timpul',
     registerTime: 'Înregistrează timpul',
+  },
+  saved: {
+    title: 'Salvate',
+    liked: 'Fotografii apreciate',
+    bookmarks: 'Fotografii marcate',
+    addLike: 'Apreciază fotografie',
+    removeLike: 'Nu mai aprecia fotografie',
+    addBookmark: 'Salvează fotografie',
+    removeBookmark: 'Șterge marcaj',
+    emptyLikes: 'Nicio fotografie apreciată încă',
+    emptyBookmarks: 'Nicio fotografie salvată încă',
+  },
+  photos: {
+    addLike: 'Apreciază fotografie',
+    removeLike: 'Nu mai aprecia fotografie',
+    addBookmark: 'Salvează fotografie',
+    removeBookmark: 'Șterge marcaj',
+    likes: 'Fotografii apreciate',
+    bookmarks: 'Fotografii marcate',
+    emptyLikes: 'Nicio fotografie apreciată încă',
+    emptyBookmarks: 'Nicio fotografie salvată încă',
+    liked: 'Apreciate',
+    bookmarked: 'Marcaje',
+    noLikedImages: 'Nicio fotografie apreciată încă',
+    noBookmarkedImages: 'Nicio fotografie salvată încă',
   }
 }

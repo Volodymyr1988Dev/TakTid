@@ -162,6 +162,7 @@ export default {
     suggestions: 'Suggestions',
     internal: 'Internal',
     absence: 'Absence',
+    saved: 'Saved'
   },
 
   calculator: {
@@ -300,6 +301,31 @@ export default {
     registerAbsence: 'Register absence',
     editTime: 'Edit time',
     registerTime: 'Register time',
-  }
+  },
+  saved: {
+  title: 'Saved',
+  liked: 'Liked photos',
+  bookmarks: 'Bookmarked photos',
+  addLike: 'Like photo',
+  removeLike: 'Unlike photo',
+  addBookmark: 'Save photo',
+  removeBookmark: 'Remove bookmark',
+  emptyLikes: 'No liked photos yet',
+  emptyBookmarks: 'No saved photos yet',
+},
+photos: {
+    addLike: 'Like photo',
+    removeLike: 'Remove like',
+    addBookmark: 'Save photo',
+    removeBookmark: 'Remove from bookmarks',
+    likes: 'Liked photos',
+    bookmarks: 'Bookmarked photos',
+    emptyLikes: 'You haven\'t liked any photos yet',
+    emptyBookmarks: 'You haven\'t saved any photos yet',
+    liked: 'Liked',
+    bookmarked: 'Bookmarked',
+    noLikedImages: 'You haven\'t liked any photos yet',
+    noBookmarkedImages: 'You haven\'t saved any photos yet'
+  },
 
 }

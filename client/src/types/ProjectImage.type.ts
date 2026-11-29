@@ -4,5 +4,7 @@ export interface ProjectImage {
 
   projectId: string
 
+  isLiked: boolean;
+  isBookmarked: boolean;
   createdAt: string
 }

@@ -65,24 +65,6 @@ export function useProjectInfo(
     error.value = null
 
     try {
-      /*
-      const { data } = await getProjectStats(id)
-      if (requestId !== statsRequestId) {
-        return
-      }
-      await Promise.resolve()
-
-      if (requestId !== statsRequestId) {
-        return
-      }
-      stats.value = data
-      area.value =
-        data.project.areaM2 ?? null
-      price.value =
-        data.project.pricePerM2 ?? null
-      extraPrice.value =
-        data.project.pricePerExtraH ?? null
-        */
 
         const [statsResponse, summaryResponse] =
         await Promise.all([
@@ -90,7 +72,6 @@ export function useProjectInfo(
           getProjectSummary(id),
         ])
 
-      // Ігноруємо відповіді від попереднього проєкту.
       if (requestId !== statsRequestId) {
         return
       }
@@ -98,8 +79,6 @@ export function useProjectInfo(
       const statsData = statsResponse.data
       const summaryProject = summaryResponse.data.project
 
-      // Зберігаємо всі наявні дані статистики,
-      // додаючи до project дати з endpoint /summary.
       stats.value = {
         ...statsData,
         project: {

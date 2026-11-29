@@ -14,6 +14,7 @@ import { ProjectMaterialItem } from '../entities/Project/ProjectMaterialItem';
 import { RegistrationApproval } from '../entities/Auth/RegistrationApproval';
 import { PasswordResetToken } from '../entities/Auth/PasswordResetToken';
 import { TimePeriodLock } from '../entities/TimePeriodLock/TimePeriodLock';
+import { ProjectImageInteraction } from '../entities/Project/ProjectImageInteraction';
 
 const useSSL = process.env.DATABASE_URL?.includes('neon.tech') ?? false;
 
@@ -36,6 +37,7 @@ export const baseConfig: DataSourceOptions = {
     RegistrationApproval,
     PasswordResetToken,
     TimePeriodLock,
+    ProjectImageInteraction,
   ],
   migrations: ['dist/migrations/*.js'],
 

@@ -157,6 +157,7 @@ export default {
     suggestions: 'Пропозиції',
     internal: 'Внутрішнє',
     absence: 'Відсутність',
+    saved: 'Збережене',
   },
 
   calculator: {
@@ -299,5 +300,30 @@ export default {
     registerAbsence: 'Зареєструвати відсутність',
     editTime: 'Редагувати час',
     registerTime: 'Зареєструвати час',
+  },
+  saved: {
+    title: 'Збережені',
+    liked: 'Вподобані фото',
+    bookmarks: 'Закладки',
+    addLike: 'Вподобати фото',
+    removeLike: 'Видалити з вподобаних',
+    addBookmark: 'Додати до закладок',
+    removeBookmark: 'Видалити з закладок',
+    emptyLikes: 'Ще немає вподобаних фото',
+    emptyBookmarks: 'Ще немає збережених фото',
+  },
+  photos: {
+    addLike: 'Вподобати фото',
+    removeLike: 'Видалити з вподобаних',
+    addBookmark: 'Додати до закладок',
+    removeBookmark: 'Видалити з закладок',
+    likes: 'Вподобані фото',
+    bookmarks: 'Закладки',
+    emptyLikes: 'Ще немає вподобаних фото',
+    emptyBookmarks: 'Ще немає збережених фото',
+    liked: 'Вподобані',
+    bookmarked: 'Закладки',
+    noLikedImages: 'Ти ще не вподобав жодної фотографії',
+    noBookmarkedImages: 'У тебе ще немає закладок',
   }
 }

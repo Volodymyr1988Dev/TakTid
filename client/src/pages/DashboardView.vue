@@ -11,6 +11,7 @@ import { useProjectNavigationStore } from '../stores/projectNavigation.store'
 import StatsPage from '../pages/StatsPage.vue'
 import MaterialListForm from './MaterialListForm.vue'
 import HelperTab from './HelperTab.vue'
+import SavedTab from '../pages/SavedTab.vue'
 
 const auth = useAuthStore()
 const projectNav = useProjectNavigationStore()
@@ -18,7 +19,7 @@ const isAdmin = computed(() => {
   if (!auth.isInitialized) return false
   return auth.user?.isAdmin === true
 })
-const bottomTab = ref<'time' | 'projects' | 'list' | 'helpers' | 'stats'>('time')
+const bottomTab = ref<'time' | 'projects' | 'list' | 'helpers' | 'stats' | 'saved'>('time')
 </script>
 
 <template>
@@ -57,6 +58,7 @@ const bottomTab = ref<'time' | 'projects' | 'list' | 'helpers' | 'stats'>('time'
       mode="helpers"
     />
     <StatsPage v-else-if="bottomTab === 'stats' && isAdmin" />
+    <SavedTab v-else-if="bottomTab === 'saved'" />
     <BottomTabs
       v-model="bottomTab"
       :is-admin="isAdmin"
@@ -66,5 +68,6 @@ const bottomTab = ref<'time' | 'projects' | 'list' | 'helpers' | 'stats'>('time'
 <style scoped>
 .page {
   padding-top: 56px;
+  padding-bottom: 60px;
 }
 </style>

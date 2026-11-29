@@ -12,6 +12,10 @@ import { Readable } from 'stream';
 import { UploadApiResponse } from 'cloudinary';
 import { Express } from 'express';
 import pLimit from 'p-limit';
+import {
+  ProjectImageInteraction,
+  ProjectImageInteractionType,
+} from '../entities/Project/ProjectImageInteraction';
 
 @Injectable()
 export class ProjectImagesService {
@@ -21,6 +25,9 @@ export class ProjectImagesService {
 
     @InjectRepository(Projects)
     private readonly projectRepo: Repository<Projects>,
+
+    @InjectRepository(ProjectImageInteraction)
+  private readonly interactionRepo: Repository<ProjectImageInteraction>,
   ) {}
 
   async uploadMultiple(
@@ -35,22 +42,6 @@ export class ProjectImagesService {
     const limitUpload = pLimit(3);
     const uploadedPublicIds: string[] = [];
     const savedPublicIds: string[] = [];
-    /*
-    const uploads = files.map((file) =>
-      limitUpload(async () => {
-        const uploaded = await this.uploadToCloudinary(file.buffer, projectId);
-
-        const image = this.imageRepo.create({
-          url: uploaded.secure_url,
-          publicId: uploaded.public_id,
-          project,
-        } as Partial<ProjectImage>);
-
-        return this.imageRepo.save(image);
-      }),
-    );
-
-    return Promise.all(uploads);*/
     const results = await Promise.allSettled(
       files.map((file) =>
         limitUpload(async () => {
@@ -59,7 +50,6 @@ export class ProjectImagesService {
             projectId,
           );
 
-          // Запам'ятовуємо тільки файли цього запиту.
           uploadedPublicIds.push(uploaded.public_id);
 
           const image = this.imageRepo.create({
@@ -68,7 +58,6 @@ export class ProjectImagesService {
             project,
           } as Partial<ProjectImage>);
 
-          //return this.imageRepo.save(image);
           const saved = await this.imageRepo.save(image);
 
           savedPublicIds.push(uploaded.public_id);
@@ -143,19 +132,72 @@ export class ProjectImagesService {
     });
   }
 
-  async getByProject(projectId: string, page: number, limit: number) {
+  async getByProject(projectId: string, page: number, limit: number, userId: string) {
+    if (
+      !Number.isFinite(page) ||
+      !Number.isFinite(limit) ||
+      page < 1 ||
+      limit < 1
+    ) {
+      throw new BadRequestException('Invalid pagination');
+    }
+    
+    const safePage = Math.floor(page);
+    const safeLimit = Math.min(100, Math.floor(limit));
+    
     const [data, total] = await this.imageRepo.findAndCount({
       where: { project: { id: projectId } },
       order: { createdAt: 'DESC' },
-      take: limit,
-      skip: (page - 1) * limit,
+      //take: limit,
+      take: safeLimit,
+      //skip: (page - 1) * limit,
+      skip: (safePage - 1) * safeLimit,
     });
+    const imageIds = data.map((image) => image.id);
+
+    // Якщо сторінка порожня, не виконуємо зайвий запит.
+    const interactions = imageIds.length
+      ? await this.interactionRepo.find({
+          where: {
+            user: { id: userId },
+            image: { id: In(imageIds) },
+          },
+          relations: {
+            image: true,
+          },
+        })
+      : [];
+
+    const likedIds = new Set(
+      interactions
+        .filter(
+          (item) =>
+            item.type === ProjectImageInteractionType.LIKE,
+        )
+        .map((item) => item.image.id),
+    );
+
+    const bookmarkedIds = new Set(
+      interactions
+        .filter(
+          (item) =>
+            item.type === ProjectImageInteractionType.BOOKMARK,
+        )
+        .map((item) => item.image.id),
+    );
 
     return {
-      data,
+      //data,
+      data: data.map((image) => ({
+        ...image,
+        isLiked: likedIds.has(image.id),
+        isBookmarked: bookmarkedIds.has(image.id),
+      })),
       total,
-      page,
-      lastPage: Math.ceil(total / limit),
+      //page,
+      page: safePage,
+      //lastPage: Math.ceil(total / limit),
+      lastPage: Math.ceil(total / safeLimit),
     };
   }
   async removeByProject(projectId: string): Promise<void> {
@@ -175,6 +217,7 @@ export class ProjectImagesService {
 
     await this.imageRepo.remove(images);
   }
+
   async remove(imageId: string) {
     const image = await this.imageRepo.findOne({
       where: { id: imageId },
