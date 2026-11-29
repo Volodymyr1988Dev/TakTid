@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-
+import { downloadImage } from '../../utils/downloadImage'
 import { useI18n } from 'vue-i18n'
 
 import type { ViewerItem } from '../../types/ViewerItem'
@@ -75,13 +75,20 @@ const {
 } = useProjectImageInteractions()
 
 const currentViewerImage = computed<ProjectImage | null>(() => {
+  const item = props.currentViewerItem
+
+  if (!item || item.type !== 'image') {
+    return null
+  }
+  /*
   const url = props.currentViewerItem?.url
 
   if (!url) return null
-
+  */
   return (
     props.imageStore.images.find(
-      (image: ProjectImage) => image.url === url,
+      //(image: ProjectImage) => image.url === url,
+      (image: ProjectImage) => image.id === item.id,
     ) ?? null
   )
 })
@@ -94,6 +101,21 @@ async function handleToggleLike(
   } catch {
     // Стан уже повернув composable.
     // Тут можна підключити toast-повідомлення.
+  }
+}
+
+async function handleDownloadImage(): Promise<void> {
+  if (!props.isAdmin || !currentViewerImage.value) {
+    return
+  }
+
+  try {
+    await downloadImage(
+      currentViewerImage.value.url,
+      currentViewerImage.value.id,
+    )
+  } catch (error) {
+    console.error('Failed to download image:', error)
   }
 }
 
@@ -285,9 +307,19 @@ function openReceiptInput(): void {
             :aria-pressed="Boolean(image.isBookmarked)"
             @click.stop="handleToggleBookmark(image)"
           >
-            <span aria-hidden="true">
+          <svg
+            class="bookmark-icon"
+            :class="{ selected: image.isBookmarked }"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path
+              d="M7 3.75h10a1.75 1.75 0 0 1 1.75 1.75v15L12 16l-6.75 4.5v-15A1.75 1.75 0 0 1 7 3.75Z"
+            />
+          </svg>
+            <!--<span aria-hidden="true">
               {{ image.isBookmarked ? '🔖' : '♧' }}
-            </span>
+            </span>-->
           </button>
         </div>
       </div>
@@ -463,9 +495,36 @@ function openReceiptInput(): void {
         :aria-pressed="Boolean(currentViewerImage.isBookmarked)"
         @click.stop="handleToggleBookmark(currentViewerImage)"
       >
-        {{ currentViewerImage.isBookmarked ? '🔖' : '▯' }}
+      <svg
+        class="bookmark-icon"
+        :class="{ selected: currentViewerImage.isBookmarked }"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+      >
+        <path
+          d="M7 3.75h10a1.75 1.75 0 0 1 1.75 1.75v15L12 16l-6.75 4.5v-15A1.75 1.75 0 0 1 7 3.75Z"
+        />
+      </svg>
+        <!--{{ currentViewerImage.isBookmarked ? '🔖' : '▯' }}-->
       </button>
-
+      <button
+        v-if="isAdmin && currentViewerImage"
+        type="button"
+        class="fullscreen-action-btn fullscreen-download"
+        :title="t('photos.download')"
+        :aria-label="t('photos.download')"
+        @click.stop="handleDownloadImage"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          class="download-icon"
+          aria-hidden="true"
+        >
+          <path
+            d="M12 3.5v11m0 0 4-4m-4 4-4-4M5 16.5v2.25A1.75 1.75 0 0 0 6.75 20.5h10.5A1.75 1.75 0 0 0 19 18.75V16.5"
+          />
+        </svg>
+      </button>
       <button
         v-if="isAdmin"
         type="button"
@@ -786,6 +845,24 @@ function openReceiptInput(): void {
   color: #ff3b5c;
 }
 
+.bookmark-icon {
+  display: block;
+  width: 21px;
+  height: 21px;
+  fill: transparent;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition:
+    fill .2s ease,
+    transform .2s ease;
+}
+
+.bookmark-icon.selected {
+  fill: currentColor;
+}
+
 .bookmark-btn.active {
   color: #facc15;
 }
@@ -848,6 +925,20 @@ function openReceiptInput(): void {
 .fullscreen-bookmark.active {
   color: #facc15;
 }
+.download-icon {
+  display: block;
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fullscreen-download {
+  right: 188px;
+}
 
 @media (hover: none) {
   .image-actions {
@@ -904,6 +995,10 @@ function openReceiptInput(): void {
 
   .fullscreen-bookmark {
     right: 116px;
+  }
+
+  .fullscreen-download {
+    right: 166px;
   }
 
   .image-close {
