@@ -158,6 +158,7 @@ export default {
     suggestions: 'Sugestie',
     internal: 'Wewnętrzne',
     absence: 'Nieobecność',
+    saved: 'Zapisane',
   },
 
   calculator: {
@@ -301,5 +302,30 @@ export default {
     registerAbsence: 'Zarejestruj nieobecność',
     editTime: 'Edytuj czas',
     registerTime: 'Zarejestruj czas',
+  },
+  saved: {
+    title: 'Zapisane',
+    liked: 'Polubione zdjęcia',
+    bookmarks: 'Zapisane zdjęcia',
+    addLike: 'Lajkuj zdjęcie',
+    removeLike: 'Odlaikuj zdjęcie',
+    addBookmark: 'Zapisz zdjęcie',
+    removeBookmark: 'Usuń zapisane zdjęcie',
+    emptyLikes: 'Brak polubionych zdjęć',
+    emptyBookmarks: 'Brak zapisanych zdjęć',
+  },
+  photos: {
+    addLike: 'Lajkuj zdjęcie',
+    removeLike: 'Odlaikuj zdjęcie',
+    addBookmark: 'Zapisz zdjęcie',
+    removeBookmark: 'Usuń zapisane zdjęcie',
+    likes: 'Polubione zdjęcia',
+    bookmarks: 'Zapisane zdjęcia',
+    emptyLikes: 'Brak polubionych zdjęć',
+    emptyBookmarks: 'Brak zapisanych zdjęć',
+    liked: 'Polubione',
+    bookmarked: 'Zapisane',
+    noLikedImages: 'Nie polubione żadne zdjęcia',
+    noBookmarkedImages: 'Nie zapisane żadne zdjęcia',
   }
 }

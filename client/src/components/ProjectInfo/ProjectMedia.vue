@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 
 import { useI18n } from 'vue-i18n'
 
 import type { ViewerItem } from '../../types/ViewerItem'
 import type { ProjectImage } from '../../types/ProjectImage.type'
 import type { ProjectReceipt } from '../../types/projectReceipts.type'
+import {
+  useProjectImageInteractions,
+} from '../../components/composables/useProjectImageInteractions'
 
 const props = defineProps<{
   projectId: string
@@ -19,12 +22,6 @@ const props = defineProps<{
 
   loaded: Set<string>
 
-  /*
-   * Vue unwraps refs passed through template.
-   *
-   * Therefore this must be HTMLElement | null,
-   * not Ref<HTMLElement | null>.
-   */
   sentinel: HTMLElement | null
 
   viewerOpen: boolean
@@ -71,29 +68,49 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 
+const {
+  toggleLike,
+  toggleBookmark,
+  isInteractionBusy,
+} = useProjectImageInteractions()
+
+const currentViewerImage = computed<ProjectImage | null>(() => {
+  const url = props.currentViewerItem?.url
+
+  if (!url) return null
+
+  return (
+    props.imageStore.images.find(
+      (image: ProjectImage) => image.url === url,
+    ) ?? null
+  )
+})
+
+async function handleToggleLike(
+  image: ProjectImage,
+): Promise<void> {
+  try {
+    await toggleLike(image)
+  } catch {
+    // Стан уже повернув composable.
+    // Тут можна підключити toast-повідомлення.
+  }
+}
+
+async function handleToggleBookmark(
+  image: ProjectImage,
+): Promise<void> {
+  try {
+    await toggleBookmark(image)
+  } catch {
+    // Стан уже повернув composable.
+  }
+}
+
 const receiptInput =
   ref<HTMLInputElement | null>(null)
 
-/**
- * Vue template refs can receive either
- * DOM elements or component instances.
- *
- * We only care about HTMLElement.
- 
-function setSentinel(
-  element:
-    | Element
-    | ComponentPublicInstance
-    | null,
-): void {
-  emit(
-    'setSentinel',
-    element instanceof HTMLElement
-      ? element
-      : null,
-  )
-}
-*/
+
 function handleToggleImages(): void {
   emit('toggleImages')
 }
@@ -223,6 +240,56 @@ function openReceiptInput(): void {
             handleOpenImage(image.url)
           "
         >
+
+        <div class="image-actions">
+          <!-- LIKE -->
+          <button
+            type="button"
+            class="image-action-btn like-btn"
+            :class="{ active: image.isLiked }"
+            :disabled="isInteractionBusy(image.id, 'like')"
+            :title="
+              image.isLiked
+                ? t('photos.removeLike')
+                : t('photos.addLike')
+            "
+            :aria-label="
+              image.isLiked
+                ? t('photos.removeLike')
+                : t('photos.addLike')
+            "
+            :aria-pressed="Boolean(image.isLiked)"
+            @click.stop="handleToggleLike(image)"
+          >
+            <span aria-hidden="true">
+              {{ image.isLiked ? '♥' : '♡' }}
+            </span>
+          </button>
+
+          <!-- BOOKMARK -->
+          <button
+            type="button"
+            class="image-action-btn bookmark-btn"
+            :class="{ active: image.isBookmarked }"
+            :disabled="isInteractionBusy(image.id, 'bookmark')"
+            :title="
+              image.isBookmarked
+                ? t('photos.removeBookmark')
+                : t('photos.addBookmark')
+            "
+            :aria-label="
+              image.isBookmarked
+                ? t('photos.removeBookmark')
+                : t('photos.addBookmark')
+            "
+            :aria-pressed="Boolean(image.isBookmarked)"
+            @click.stop="handleToggleBookmark(image)"
+          >
+            <span aria-hidden="true">
+              {{ image.isBookmarked ? '🔖' : '♧' }}
+            </span>
+          </button>
+        </div>
       </div>
 
       <div
@@ -348,6 +415,55 @@ function openReceiptInput(): void {
         @click.stop="handleCloseViewer"
       >
         ✕
+      </button>
+      <!-- FULLSCREEN LIKE -->
+      <button
+        v-if="currentViewerImage"
+        type="button"
+        class="fullscreen-action-btn fullscreen-like"
+        :class="{ active: currentViewerImage.isLiked }"
+        :disabled="
+          isInteractionBusy(currentViewerImage.id, 'like')
+        "
+        :title="
+          currentViewerImage.isLiked
+            ? t('photos.removeLike')
+            : t('photos.addLike')
+        "
+        :aria-label="
+          currentViewerImage.isLiked
+            ? t('photos.removeLike')
+            : t('photos.addLike')
+        "
+        :aria-pressed="Boolean(currentViewerImage.isLiked)"
+        @click.stop="handleToggleLike(currentViewerImage)"
+      >
+        {{ currentViewerImage.isLiked ? '♥' : '♡' }}
+      </button>
+
+      <!-- FULLSCREEN BOOKMARK -->
+      <button
+        v-if="currentViewerImage"
+        type="button"
+        class="fullscreen-action-btn fullscreen-bookmark"
+        :class="{ active: currentViewerImage.isBookmarked }"
+        :disabled="
+          isInteractionBusy(currentViewerImage.id, 'bookmark')
+        "
+        :title="
+          currentViewerImage.isBookmarked
+            ? t('photos.removeBookmark')
+            : t('photos.addBookmark')
+        "
+        :aria-label="
+          currentViewerImage.isBookmarked
+            ? t('photos.removeBookmark')
+            : t('photos.addBookmark')
+        "
+        :aria-pressed="Boolean(currentViewerImage.isBookmarked)"
+        @click.stop="handleToggleBookmark(currentViewerImage)"
+      >
+        {{ currentViewerImage.isBookmarked ? '🔖' : '♧' }}
       </button>
 
       <button
@@ -608,6 +724,138 @@ function openReceiptInput(): void {
   cursor: wait;
 }
 
+.image-actions {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 5;
+
+  display: flex;
+  gap: 7px;
+
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity .2s ease,
+    transform .2s ease;
+}
+
+.image-wrapper:hover .image-actions,
+.image-wrapper:focus-within .image-actions {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.image-action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 38px;
+  height: 38px;
+
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, .25);
+  border-radius: 50%;
+
+  background: rgba(0, 0, 0, .62);
+  color: white;
+
+  font-size: 23px;
+  line-height: 1;
+  cursor: pointer;
+
+  backdrop-filter: blur(5px);
+  transition:
+    background .2s,
+    color .2s,
+    transform .2s;
+}
+
+.image-action-btn:hover {
+  background: rgba(0, 0, 0, .85);
+  transform: scale(1.08);
+}
+
+.image-action-btn:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
+.like-btn.active {
+  color: #ff3b5c;
+}
+
+.bookmark-btn.active {
+  color: #facc15;
+}
+
+/* =========================
+   FULLSCREEN ACTIONS
+========================= */
+
+.fullscreen-action-btn {
+  position: absolute;
+  top: 20px;
+  z-index: 9001;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 46px;
+  height: 46px;
+
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, .2);
+  border-radius: 50%;
+
+  background: rgba(30, 30, 30, .8);
+  color: white;
+
+  font-size: 27px;
+  line-height: 1;
+  cursor: pointer;
+
+  backdrop-filter: blur(6px);
+  transition:
+    background .2s,
+    transform .2s;
+}
+
+.fullscreen-action-btn:hover {
+  background: rgba(60, 60, 60, .95);
+  transform: scale(1.07);
+}
+
+.fullscreen-action-btn:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
+.fullscreen-like {
+  right: 76px;
+}
+
+.fullscreen-bookmark {
+  right: 132px;
+}
+
+.fullscreen-like.active {
+  color: #ff3b5c;
+}
+
+.fullscreen-bookmark.active {
+  color: #facc15;
+}
+
+@media (hover: none) {
+  .image-actions {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @media (max-width: 768px) {
   .receipts-header {
     align-items: center;
@@ -631,6 +879,36 @@ function openReceiptInput(): void {
 @media (max-width: 640px) {
   .images-grid {
     column-count: 2;
+  }
+  .image-action-btn {
+    width: 34px;
+    height: 34px;
+    font-size: 21px;
+  }
+
+  .image-actions {
+    top: 7px;
+    right: 7px;
+    gap: 5px;
+  }
+
+  .fullscreen-action-btn {
+    top: 14px;
+    width: 42px;
+    height: 42px;
+  }
+
+  .fullscreen-like {
+    right: 66px;
+  }
+
+  .fullscreen-bookmark {
+    right: 116px;
+  }
+
+  .image-close {
+    top: 14px;
+    right: 14px;
   }
 }
 </style>

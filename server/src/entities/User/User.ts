@@ -94,9 +94,9 @@ export class User {
   @OneToMany(() => Session, (session) => session.user)
   sessions!: Session[];
   @OneToMany(() => TimeEntry, (timeEntry) => timeEntry.user)
+  timeEntries!: TimeEntry[];
   @OneToMany(() => RegistrationApproval, (approval) => approval.user)
   registrationApprovals!: RegistrationApproval[];
-  timeEntries!: TimeEntry[];
   @OneToMany(() => ProjectTask, (task) => task.completedBy)
   completedTasks!: ProjectTask[];
   @OneToMany(() => PasswordResetToken, (token) => token.user)

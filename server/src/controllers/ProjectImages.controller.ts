@@ -7,17 +7,30 @@ import {
   UseInterceptors,
   UseGuards,
   Get,
+  Req,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { AdminGuard } from '../types/auth/admin.guard';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { ProjectImagesService } from '../services/ProjectImages.service';
 import { UploadedFiles } from '@nestjs/common/decorators/http/route-params.decorator';
+import type { AuthRequest } from '../types';
 
 @ApiTags('Project Images')
 @Controller('project-images')
 export class ProjectImagesController {
   constructor(private readonly imagesService: ProjectImagesService) {}
+
+   private getUserId(req: AuthRequest): string {
+    const userId = req.user?.id;
+
+    if (!userId) {
+      throw new UnauthorizedException();
+    }
+
+    return userId;
+  }
 
   @Post(':projectId')
   @UseInterceptors(
@@ -39,11 +52,13 @@ export class ProjectImagesController {
     @Param('projectId') projectId: string,
     @Query('page') page = '1',
     @Query('limit') limit = '5',
+    @Req() req: AuthRequest,
   ) {
     return this.imagesService.getByProject(
       projectId,
       Number(page),
       Number(limit),
+      this.getUserId(req),
     );
   }
 

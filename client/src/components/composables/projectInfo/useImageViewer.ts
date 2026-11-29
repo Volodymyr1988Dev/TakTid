@@ -244,7 +244,7 @@ export function useImageViewer() {
     if (!target) {
       return
     }
-
+    /*
     const rect =
       target.getBoundingClientRect()
 
@@ -264,6 +264,29 @@ export function useImageViewer() {
           scale.value -
         window.innerHeight
       ) / 2,
+    )
+    */
+    const imageElement = target.querySelector('img')
+
+    const baseWidth =
+      imageElement instanceof HTMLImageElement
+        ? imageElement.offsetWidth
+        : target.clientWidth
+
+
+    const baseHeight =
+      imageElement instanceof HTMLImageElement
+        ? imageElement.offsetHeight
+        : target.clientHeight
+
+    const maxX = Math.max(
+      0,
+      (baseWidth * scale.value - window.innerWidth) / 2,
+    )
+
+    const maxY = Math.max(
+      0,
+      (baseHeight * scale.value - window.innerHeight) / 2,
     )
 
     translateX.value = clamp(
@@ -364,13 +387,30 @@ export function useImageViewer() {
 
   function replaceViewerItems(
     items: ViewerItem[],
+    preferredItemId?: string,
   ): void {
+    //const previousIndex = viewerIndex.value
     viewerItems.value = [...items]
 
     if (!items.length) {
       closeViewer()
       return
     }
+
+    if (preferredItemId) {
+      const preferredIndex = items.findIndex(
+        item => item.id === preferredItemId,
+      )
+
+      if (preferredIndex >= 0) {
+        viewerIndex.value = preferredIndex
+        return
+      }
+    }
+    viewerIndex.value = Math.min(
+      Math.max(viewerIndex.value, 0),
+      items.length - 1,
+    )
 
     if (
       viewerIndex.value >=

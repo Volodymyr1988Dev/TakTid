@@ -1,0 +1,808 @@
+
+<script setup lang="ts">
+import {
+  computed,
+  onBeforeUnmount,
+  ref,
+  watch,
+} from 'vue'
+
+import {
+  getMyLikedImages,
+  getMyBookmarkedImages,
+} from '../api/ProjectImageInteractions.api'
+
+import { useProjectImageInteractions } from '../components/composables/useProjectImageInteractions'
+import { useImageViewer } from '../components/composables/projectInfo/useImageViewer'
+
+import type { ProjectImage } from '../types/ProjectImage.type'
+import type { ViewerItem } from '../types/ViewerItem'
+
+type SavedMode = 'likes' | 'bookmarks'
+type InteractionType = 'like' | 'bookmark'
+
+interface SavedImagesResponse {
+  data: ProjectImage[]
+  total: number
+  page: number
+  lastPage: number
+}
+
+const mode = ref<SavedMode>('likes')
+
+const images = ref<ProjectImage[]>([])
+const loading = ref(false)
+const loadingMore = ref(false)
+const error = ref('')
+const page = ref(1)
+const lastPage = ref(1)
+const total = ref(0)
+
+let requestId = 0
+
+const {
+  toggleLike,
+  toggleBookmark,
+  isInteractionBusy,
+} = useProjectImageInteractions()
+
+const viewer = useImageViewer()
+
+const {
+  viewerOpen,
+  viewerItems,
+  currentViewerItem,
+  scale,
+  translateX,
+  translateY,
+  openViewer,
+  closeViewer,
+  onTouchStart,
+  onTouchMove,
+  onTouchEnd,
+  replaceViewerItems,
+} = viewer
+
+const hasMore = computed(
+  () => page.value < lastPage.value,
+)
+
+const currentImage = computed<ProjectImage | undefined>(
+  () => {
+    const item = currentViewerItem.value
+
+    if (!item || item.type !== 'image') {
+      return undefined
+    }
+
+    return images.value.find(
+      image => image.id === item.id,
+    )
+  },
+)
+
+const viewerImageStyle = computed(() => ({
+  transform: `translate(${translateX.value}px, ${translateY.value}px) scale(${scale.value})`,
+  transition: scale.value === 1 ? 'transform 0.2s ease' : 'none',
+}))
+
+function normalizeImage(image: ProjectImage): ProjectImage {
+  return {
+    ...image,
+    isLiked: image.isLiked ?? false,
+    isBookmarked: image.isBookmarked ?? false,
+  }
+}
+
+function imageToViewerItem(image: ProjectImage): ViewerItem {
+  return {
+    id: image.id,
+    url: image.url,
+    createdAt: image.createdAt,
+    type: 'image',
+  }
+}
+
+function getViewerItems(): ViewerItem[] {
+  return images.value.map(imageToViewerItem)
+}
+
+function openImage(image: ProjectImage): void {
+  const index = images.value.findIndex(
+    item => item.id === image.id,
+  )
+
+  if (index < 0) {
+    return
+  }
+
+  openViewer(
+    'images',
+    getViewerItems(),
+    index,
+  )
+}
+
+async function loadImages(
+  requestedPage = 1,
+  reset = false,
+): Promise<void> {
+  if (loading.value || loadingMore.value) {
+    return
+  }
+
+  const currentRequestId = ++requestId
+  const requestedMode = mode.value
+
+  if (reset) {
+    loading.value = true
+    error.value = ''
+    images.value = []
+    page.value = 1
+    lastPage.value = 1
+    total.value = 0
+  } else {
+    loadingMore.value = true
+    error.value = ''
+  }
+
+  try {
+    const response = requestedMode === 'likes'
+      ? await getMyLikedImages(requestedPage, 20)
+      : await getMyBookmarkedImages(requestedPage, 20)
+
+    // Не дозволяємо старому запиту перезаписати нову вкладку.
+    if (
+      currentRequestId !== requestId ||
+      requestedMode !== mode.value
+    ) {
+      return
+    }
+
+    const result = response.data as SavedImagesResponse
+
+    const normalized = (result.data ?? []).map(normalizeImage)
+
+    if (reset || requestedPage === 1) {
+      images.value = normalized
+    } else {
+      const existingIds = new Set(
+        images.value.map(image => image.id),
+      )
+
+      images.value.push(
+        ...normalized.filter(
+          image => !existingIds.has(image.id),
+        ),
+      )
+    }
+
+    page.value = result.page ?? requestedPage
+    lastPage.value = Math.max(
+      1,
+      result.lastPage ?? 1,
+    )
+    total.value = result.total ?? images.value.length
+  } catch (err) {
+    if (currentRequestId === requestId) {
+      console.error('Failed to load saved images:', err)
+      error.value = 'Не вдалося завантажити фотографії. Спробуй ще раз.'
+    }
+  } finally {
+    if (currentRequestId === requestId) {
+      loading.value = false
+      loadingMore.value = false
+    }
+  }
+}
+
+async function loadMore(): Promise<void> {
+  if (
+    !hasMore.value ||
+    loading.value ||
+    loadingMore.value
+  ) {
+    return
+  }
+
+  await loadImages(page.value + 1)
+}
+
+function updateViewerAfterListChange(
+  removedImageId: string,
+): void {
+  if (!viewerOpen.value) {
+    return
+  }
+
+  const activeId = currentViewerItem.value?.id
+  const nextItems = getViewerItems()
+
+  if (!nextItems.length) {
+    closeViewer()
+    return
+  }
+
+  // Якщо видалили не поточне фото, зберігаємо поточне фото
+  // активним навіть тоді, коли його індекс змінився.
+  const preferredId =
+    activeId && activeId !== removedImageId
+      ? activeId
+      : undefined
+
+  replaceViewerItems(
+    nextItems,
+    preferredId,
+  )
+}
+
+function removeImageFromCurrentList(
+  imageId: string,
+): void {
+  images.value = images.value.filter(
+    image => image.id !== imageId,
+  )
+
+  total.value = Math.max(0, total.value - 1)
+
+  updateViewerAfterListChange(imageId)
+}
+
+async function runInteraction(
+  image: ProjectImage,
+  type: InteractionType,
+): Promise<void> {
+  if (isInteractionBusy(image.id, type)) {
+    return
+  }
+
+  const wasActive = type === 'like'
+    ? image.isLiked
+    : image.isBookmarked
+
+  try {
+    if (type === 'like') {
+      await toggleLike(image)
+    } else {
+      await toggleBookmark(image)
+    }
+
+    // У списку вподобаних прибираємо фото після зняття лайка.
+    // У списку закладок — після видалення закладки.
+    const shouldRemove =
+      wasActive &&
+      (
+        (mode.value === 'likes' && type === 'like') ||
+        (mode.value === 'bookmarks' && type === 'bookmark')
+      )
+
+    if (shouldRemove) {
+      removeImageFromCurrentList(image.id)
+    }
+  } catch (err) {
+    console.error(`Failed to update image ${type}:`, err)
+  }
+}
+
+function handleLike(image: ProjectImage): void {
+  void runInteraction(image, 'like')
+}
+
+function handleBookmark(image: ProjectImage): void {
+  void runInteraction(image, 'bookmark')
+}
+
+function handleViewerLike(): void {
+  if (currentImage.value) {
+    handleLike(currentImage.value)
+  }
+}
+
+function handleViewerBookmark(): void {
+  if (currentImage.value) {
+    handleBookmark(currentImage.value)
+  }
+}
+
+function retry(): void {
+  void loadImages(1, true)
+}
+
+watch(
+  mode,
+  () => {
+    // Інвалідуємо попередній запит при перемиканні вкладки.
+    requestId++
+    loading.value = false
+    loadingMore.value = false
+
+    closeViewer()
+    void loadImages(1, true)
+  },
+  { immediate: true },
+)
+
+onBeforeUnmount(() => {
+  requestId++
+  closeViewer()
+})
+</script>
+
+<template>
+  <section class="saved-tab">
+    <header class="saved-header">
+      <h2>Збережене</h2>
+
+      <div class="saved-switch">
+        <button
+          type="button"
+          :class="{ active: mode === 'likes' }"
+          @click="mode = 'likes'"
+        >
+          <span class="switch-icon">♥</span>
+          Вподобані
+        </button>
+
+        <button
+          type="button"
+          :class="{ active: mode === 'bookmarks' }"
+          @click="mode = 'bookmarks'"
+        >
+          <span class="switch-icon">▮</span>
+          Закладки
+        </button>
+      </div>
+    </header>
+
+    <div
+      v-if="loading && !images.length"
+      class="saved-status"
+    >
+      Завантаження...
+    </div>
+
+    <div
+      v-else-if="error && !images.length"
+      class="saved-status error"
+    >
+      <p>{{ error }}</p>
+      <button
+        type="button"
+        class="retry-button"
+        @click="retry"
+      >
+        Спробувати ще раз
+      </button>
+    </div>
+
+    <div
+      v-else-if="!images.length"
+      class="saved-status"
+    >
+      <span class="empty-icon">
+        {{ mode === 'likes' ? '♡' : '▯' }}
+      </span>
+
+      <p>
+        {{
+          mode === 'likes'
+            ? 'Тут поки немає вподобаних фотографій'
+            : 'Тут поки немає збережених фотографій'
+        }}
+      </p>
+    </div>
+
+    <template v-else>
+      <div class="saved-grid">
+        <article
+          v-for="image in images"
+          :key="image.id"
+          class="saved-image"
+        >
+          <button
+            type="button"
+            class="image-open"
+            :aria-label="'Відкрити фотографію'"
+            @click="openImage(image)"
+          >
+            <img
+              :src="image.url"
+              alt="Фото проєкту"
+              loading="lazy"
+            />
+          </button>
+
+          <div class="image-actions">
+            <button
+              type="button"
+              class="image-action like-action"
+              :class="{ selected: image.isLiked }"
+              :disabled="isInteractionBusy(image.id, 'like')"
+              :aria-label="image.isLiked ? 'Прибрати вподобання' : 'Вподобати'"
+              @click="handleLike(image)"
+            >
+              {{ image.isLiked ? '♥' : '♡' }}
+            </button>
+
+            <button
+              type="button"
+              class="image-action bookmark-action"
+              :class="{ selected: image.isBookmarked }"
+              :disabled="isInteractionBusy(image.id, 'bookmark')"
+              :aria-label="image.isBookmarked ? 'Прибрати закладку' : 'Додати в закладки'"
+              @click="handleBookmark(image)"
+            >
+              {{ image.isBookmarked ? '▮' : '▯' }}
+            </button>
+          </div>
+        </article>
+      </div>
+
+      <div
+        v-if="error"
+        class="pagination-error"
+      >
+        {{ error }}
+      </div>
+
+      <button
+        v-if="hasMore"
+        type="button"
+        class="load-more"
+        :disabled="loadingMore"
+        @click="loadMore"
+      >
+        {{ loadingMore ? 'Завантаження...' : 'Завантажити ще' }}
+      </button>
+
+      <p class="saved-count">
+        Показано {{ images.length }} з {{ total }}
+      </p>
+    </template>
+
+    <!-- Повноекранний переглядач використовує той самий
+         useImageViewer, що й галерея ProjectInfo. -->
+    <Teleport to="body">
+      <div
+        v-if="viewerOpen && currentViewerItem"
+        class="saved-viewer"
+        @click.self="closeViewer"
+      >
+        <button
+          type="button"
+          class="viewer-close"
+          aria-label="Закрити"
+          @click="closeViewer"
+        >
+          ×
+        </button>
+
+        <div class="viewer-counter">
+          {{ viewerItems.findIndex(item => item.id === currentViewerItem?.id) + 1 }}
+          /
+          {{ viewerItems.length }}
+        </div>
+
+        <button
+          v-if="currentImage?.isLiked !== undefined"
+          type="button"
+          class="viewer-action viewer-like"
+          :class="{ selected: currentImage.isLiked }"
+          :disabled="isInteractionBusy(currentImage.id, 'like')"
+          @click="handleViewerLike"
+        >
+          {{ currentImage.isLiked ? '♥' : '♡' }}
+        </button>
+
+        <button
+          v-if="currentImage?.isBookmarked !== undefined"
+          type="button"
+          class="viewer-action viewer-bookmark"
+          :class="{ selected: currentImage.isBookmarked }"
+          :disabled="isInteractionBusy(currentImage.id, 'bookmark')"
+          @click="handleViewerBookmark"
+        >
+          {{ currentImage.isBookmarked ? '▮' : '▯' }}
+        </button>
+
+        <div
+          class="viewer-stage"
+          @touchstart="onTouchStart"
+          @touchmove="onTouchMove"
+          @touchend="onTouchEnd"
+          @touchcancel="onTouchEnd"
+        >
+          <img
+            :key="currentViewerItem.id"
+            class="viewer-image"
+            :src="currentViewerItem.url"
+            alt="Фото у повноекранному режимі"
+            :style="viewerImageStyle"
+            draggable="false"
+          />
+        </div>
+      </div>
+    </Teleport>
+  </section>
+</template>
+
+<style scoped>
+.saved-tab {
+  width: 100%;
+  min-height: 100%;
+  padding: 14px 12px 90px;
+  box-sizing: border-box;
+}
+
+.saved-header {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.saved-header h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.saved-switch {
+  display: flex;
+  width: 100%;
+  gap: 8px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--surface-ground, #f1f1f1);
+}
+
+.saved-switch button {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 8px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-color-secondary, #777);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.saved-switch button.active {
+  background: var(--surface-card, #fff);
+  color: var(--text-color, #222);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 12%);
+}
+
+.switch-icon {
+  margin-right: 5px;
+}
+
+.saved-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.saved-image {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--surface-ground, #eee);
+}
+
+.image-open {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.image-open img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.image-actions {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  display: flex;
+  gap: 5px;
+}
+
+.image-action {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 55%);
+  color: white;
+  font-size: 19px;
+  cursor: pointer;
+}
+
+.image-action.selected,
+.viewer-action.selected {
+  color: #ff4d67;
+}
+
+.image-action:disabled,
+.viewer-action:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.saved-status {
+  display: flex;
+  min-height: 180px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  color: var(--text-color-secondary, #777);
+  text-align: center;
+}
+
+.saved-status p {
+  margin: 0;
+}
+
+.saved-status.error,
+.pagination-error {
+  color: #d64545;
+}
+
+.empty-icon {
+  font-size: 42px;
+  line-height: 1;
+}
+
+.retry-button,
+.load-more {
+  display: block;
+  margin: 18px auto;
+  padding: 10px 18px;
+  border: 1px solid var(--surface-border, #ccc);
+  border-radius: 9px;
+  background: var(--surface-card, #fff);
+  color: var(--text-color, #222);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.load-more:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.saved-count {
+  margin: 12px 0;
+  color: var(--text-color-secondary, #888);
+  font-size: 12px;
+  text-align: center;
+}
+
+.pagination-error {
+  margin-top: 12px;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* Fullscreen viewer */
+.saved-viewer {
+  position: fixed;
+  z-index: 9999;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+  touch-action: none;
+}
+
+.viewer-stage {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.viewer-image {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  will-change: transform;
+  touch-action: none;
+}
+
+.viewer-close {
+  position: absolute;
+  z-index: 2;
+  top: max(14px, env(safe-area-inset-top));
+  left: 14px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(40 40 40 / 75%);
+  color: #fff;
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.viewer-counter {
+  position: absolute;
+  z-index: 2;
+  top: max(25px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: rgb(40 40 40 / 70%);
+  color: #fff;
+  font-size: 13px;
+}
+
+.viewer-action {
+  position: absolute;
+  z-index: 2;
+  top: max(18px, env(safe-area-inset-top));
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(40 40 40 / 75%);
+  color: #fff;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.viewer-like {
+  right: 64px;
+}
+
+.viewer-bookmark {
+  right: 14px;
+}
+
+@media (min-width: 700px) {
+  .saved-tab {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .saved-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+}
+</style>

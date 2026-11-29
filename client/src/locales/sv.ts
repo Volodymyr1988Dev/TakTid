@@ -158,6 +158,7 @@ export default {
     suggestions: 'Förslag',
     internal: 'Intern',
     absence: 'Frånvaro',
+    saved: 'Sparade',
   },
 
   calculator: {
@@ -300,5 +301,30 @@ export default {
     registerAbsence: 'Registrera frånvaro',
     editTime: 'Redigera tid',
     registerTime: 'Registrera tid',
+  },
+  saved: {
+    title: 'Sparade',
+    liked: 'Gillade foton',
+    bookmarks: 'Bokmärkta foton',
+    addLike: 'Gilla foto',
+    removeLike: 'Ta bort gillning',
+    addBookmark: 'Spara foto',
+    removeBookmark: 'Ta bort bokmärke',
+    emptyLikes: 'Inga gillade foton ännu',
+    emptyBookmarks: 'Inga sparade foton ännu',
+  },
+  photos: {
+    addLike: 'Gilla foto',
+    removeLike: 'Ta bort gillning',
+    addBookmark: 'Spara foto',
+    removeBookmark: 'Ta bort bokmärke',
+    likes: 'Gillade foton',
+    bookmarks: 'Bokmärkta foton',
+    emptyLikes: 'Inga gillade foton ännu',
+    emptyBookmarks: 'Inga sparade foton ännu',
+    liked: 'Gillade',
+    bookmarked: 'Bokmärkta',
+    noLikedImages: 'Du har inte gillat några foton ännu',
+    noBookmarkedImages: 'Du har inte sparat några foton ännu',
   }
 }

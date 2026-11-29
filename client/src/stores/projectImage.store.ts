@@ -35,11 +35,13 @@ export const useProjectImageStore = defineStore('projectImages', () => {
         page,
         limit,
       )
-
+      const normalizedImages = data.data.map(normalizeImage);
       if (page === 1) {
-        images.value = data.data
+        //images.value = data.data
+        images.value = normalizedImages;
       } else {
-        images.value.push(...data.data)
+        //images.value.push(...data.data)
+        images.value.push(...normalizedImages);
       }
 
       return data
@@ -48,10 +50,19 @@ export const useProjectImageStore = defineStore('projectImages', () => {
     }
   }
 
+  function normalizeImage(image: ProjectImage): ProjectImage {
+    return {
+      ...image,
+      isLiked: image.isLiked ?? false,
+      isBookmarked: image.isBookmarked ?? false,
+    };
+  }
+
   async function upload(projectId: string, files: File[]) {
     if (!projectId || files.length === 0) return
     const { data } = await uploadProjectImages(projectId, files)
-    images.value.unshift(...data)
+    //images.value.unshift(...data)
+    images.value.unshift(...data.map(normalizeImage))
   }
 
   async function remove(imageId: string) {

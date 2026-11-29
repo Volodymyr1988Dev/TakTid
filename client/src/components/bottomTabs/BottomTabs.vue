@@ -2,7 +2,7 @@
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
-const model = defineModel<'time' | 'projects' | 'list' | 'helpers' | 'stats'>()
+const model = defineModel<'time' | 'projects' | 'list' | 'helpers' | 'stats' | 'saved'>()
 defineProps<{
   isAdmin: boolean
 }>()
@@ -42,6 +42,12 @@ defineProps<{
         @click="model = 'helpers'"
       >
         {{ t('tabs.helpers') }}
+      </button>
+      <button
+        :class="{ active: model === 'saved' }"
+        @click="model = 'saved'"
+      >
+        {{ t('tabs.saved') }}
       </button>
     </nav>
   </footer>
