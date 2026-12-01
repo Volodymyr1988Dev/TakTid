@@ -1,4 +1,23 @@
-export async function downloadImage(
+
+export function downloadImage(imageId: string): void {
+  if (!imageId) {
+    throw new Error('Image ID is required');
+  }
+
+  const link = document.createElement('a');
+
+  link.href =
+    `/api/project-images/${encodeURIComponent(imageId)}/download`;
+
+  // Назву файлу визначає backend через Content-Disposition.
+  link.style.display = 'none';
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
+
+/*export async function downloadImage(
   url: string,
   imageId: string,
 ): Promise<void> {
@@ -28,4 +47,4 @@ export async function downloadImage(
   window.setTimeout(() => {
     URL.revokeObjectURL(objectUrl)
     }, 1000)
-}
+}*/
