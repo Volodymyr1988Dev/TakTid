@@ -7,9 +7,11 @@ import {
   UseInterceptors,
   UseGuards,
   Get,
+  Res,
   Req,
   UnauthorizedException,
 } from '@nestjs/common';
+import type { Response } from 'express';
 import { ApiTags } from '@nestjs/swagger';
 import { AdminGuard } from '../types/auth/admin.guard';
 import { FilesInterceptor } from '@nestjs/platform-express';
@@ -30,6 +32,47 @@ export class ProjectImagesController {
     }
 
     return userId;
+  }
+
+  @Get(':imageId/download')
+  @UseGuards(AdminGuard)
+  async download(
+    @Param('imageId') imageId: string,
+    @Res() res: Response,
+  ): Promise<void> {
+    const {
+      buffer,
+      contentType,
+      extension,
+    } = await this.imagesService.getImageForDownload(
+      imageId,
+    );
+
+    const filename = `photo-${imageId}.${extension}`;
+
+    res.setHeader('Content-Type', contentType);
+
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="${filename}"`,
+    );
+
+    res.setHeader(
+      'Content-Length',
+      buffer.length,
+    );
+
+    res.setHeader(
+      'Cache-Control',
+      'private, no-store',
+    );
+
+    res.setHeader(
+      'X-Content-Type-Options',
+      'nosniff',
+    );
+
+    res.send(buffer);
   }
 
   @Post(':projectId')
