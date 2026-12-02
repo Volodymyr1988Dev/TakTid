@@ -120,10 +120,21 @@ async function loadComments(
     lastPage.value = data.lastPage
     total.value = data.total
 
-    console.log('COMMENTS ARRAY:', data.data)
-    console.log('FIRST COMMENT:', data.data?.[0])
-    console.log('COMMENT CONTENT:', data.data?.[0]?.content)
-    console.log('COMMENT AUTHOR:', data.data?.[0]?.author)
+    await nextTick()
+
+    console.log('COMMENTS STATE:', comments.value)
+    console.log('LIST ELEMENT:', commentsList.value)
+    console.log('LIST TEXT:', commentsList.value?.innerText)
+
+    const article = commentsList.value?.querySelector('.comment-item')
+
+    console.log('ARTICLE ELEMENT:', article)
+    console.log('ARTICLE RECT:', article?.getBoundingClientRect())
+    console.log(
+      'ARTICLE STYLE:',
+      article ? getComputedStyle(article) : null,
+    )
+    
   } catch (err) {
     if (currentRequest === requestId) {
       console.error(
