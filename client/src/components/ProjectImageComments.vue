@@ -134,7 +134,7 @@ async function loadComments(
       'ARTICLE STYLE:',
       article ? getComputedStyle(article) : null,
     )
-    
+
   } catch (err) {
     if (currentRequest === requestId) {
       console.error(
@@ -356,10 +356,6 @@ watch(
       >
         {{ t('comments.empty') }}
       </div>
-
-      <pre style="color: red; background: white; z-index: 99999;">
-        {{ JSON.stringify(comments, null, 2) }}
-      </pre>
 
       <article
         v-for="comment in comments"
