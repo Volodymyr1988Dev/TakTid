@@ -2,7 +2,6 @@ import {
   Injectable,
   NotFoundException,
   BadRequestException,
-  BadGatewayException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, In } from 'typeorm';
@@ -201,92 +200,6 @@ export class ProjectImagesService {
       lastPage: Math.ceil(total / safeLimit),
     };
   }
-
-  async getImageForDownload(
-    imageId: string,
-  ): Promise<{
-    buffer: Buffer;
-    contentType: string;
-    extension: string;
-  }> {
-    const image = await this.imageRepo.findOne({
-      where: { id: imageId },
-    });
-
-    if (!image) {
-      throw new NotFoundException('Image not found');
-    }
-
-    try {
-      // Отримуємо фото за URL, який збережений у базі.
-      const response = await fetch(image.url);
-
-      if (!response.ok) {
-        throw new BadGatewayException(
-          'Failed to retrieve image from Cloudinary',
-        );
-      }
-
-      const contentType = (
-        response.headers.get('content-type') ?? ''
-      )
-        .split(';')[0]
-        .trim()
-        .toLowerCase();
-
-      // Дозволяємо віддавати тільки зображення.
-      if (!contentType.startsWith('image/')) {
-        throw new BadGatewayException(
-          'Invalid image content type',
-        );
-      }
-
-      const buffer = Buffer.from(
-        await response.arrayBuffer(),
-      );
-
-      if (!buffer.length) {
-        throw new BadGatewayException(
-          'Downloaded image is empty',
-        );
-      }
-
-      const extensionMap: Record<string, string> = {
-        'image/jpeg': 'jpg',
-        'image/png': 'png',
-        'image/webp': 'webp',
-        'image/avif': 'avif',
-        'image/gif': 'gif',
-        'image/svg+xml': 'svg',
-        'image/bmp': 'bmp',
-        'image/tiff': 'tiff',
-        'image/heic': 'heic',
-      };
-
-      const extension =
-        extensionMap[contentType] ?? 'jpg';
-
-      return {
-        buffer,
-        contentType,
-        extension,
-      };
-    } catch (error) {
-      if (error instanceof BadGatewayException) {
-        throw error;
-      }
-
-      console.error(
-        '[ProjectImages] Download failed:',
-        error,
-      );
-
-      throw new BadGatewayException(
-        'Could not download image',
-      );
-    }
-  }
-
   async removeByProject(projectId: string): Promise<void> {
     const images = await this.imageRepo.find({
       where: { project: { id: projectId } },

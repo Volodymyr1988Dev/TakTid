@@ -139,7 +139,7 @@ async function handleViewerDownload(): Promise<void> {
 
   try {
     await downloadImage(
-      //currentImage.value.url,
+      currentImage.value.url,
       currentImage.value.id,
     )
   } catch (error) {
@@ -372,7 +372,7 @@ onBeforeUnmount(() => {
           :class="{ active: mode === 'bookmarks' }"
           @click="mode = 'bookmarks'"
         >
-          <span class="switch-icon">🔖</span>
+          <span class="switch-icon">▮</span>
             {{ t('photos.bookmarked') }}
         </button>
       </div>
@@ -901,6 +901,11 @@ onBeforeUnmount(() => {
   .saved-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 6px;
+  }
+}
+@media (max-width: 500px) {
+  .viewer-download {
+    right: 164px;
   }
 }
 </style>

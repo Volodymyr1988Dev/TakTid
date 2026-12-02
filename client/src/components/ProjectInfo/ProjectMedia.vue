@@ -111,7 +111,7 @@ async function handleDownloadImage(): Promise<void> {
 
   try {
     await downloadImage(
-      //currentViewerImage.value.url,
+      currentViewerImage.value.url,
       currentViewerImage.value.id,
     )
   } catch (error) {
