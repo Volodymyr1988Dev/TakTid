@@ -43,12 +43,3 @@ export function getProjectImagesPaginated(
 export function removeProjectImage(imageId: string) {
   return api.delete(`/project-images/${imageId}`)
 }
-
-export function downloadProjectImage(imageId: string) {
-  return api.get(
-    `/project-images/${encodeURIComponent(imageId)}/download`,
-    {
-      responseType: 'blob',
-    },
-  )
-}
