@@ -3,6 +3,7 @@ import {
   ref,
   watch,
   computed,
+  nextTick,
 } from 'vue'
 
 import { useI18n } from 'vue-i18n'
@@ -41,7 +42,17 @@ const editingId = ref<string | null>(null)
 const editingContent = ref('')
 
 const expandedEmojis = ref(false)
+const commentsList = ref<HTMLElement | null>(null)
 
+async function scrollCommentsToBottom(): Promise<void> {
+  await nextTick()
+
+  const list = commentsList.value
+
+  if (list) {
+    list.scrollTop = list.scrollHeight
+  }
+}
 
 const currentUserId = computed(
   () => authStore.user?.id ?? '',
@@ -163,6 +174,7 @@ async function submitComment(): Promise<void> {
 
     content.value = ''
     expandedEmojis.value = false
+    await scrollCommentsToBottom()
   } catch (err) {
     if (currentSubmitRequest === submitRequestId) {
       console.error(
@@ -300,7 +312,10 @@ watch(
 </script>
 
 <template>
-  <section class="image-comments">
+  <section 
+        class="image-comments" 
+        @click.stop
+    >
     <header class="comments-header">
       <h3>
         {{ t('comments.title') }}
@@ -308,7 +323,10 @@ watch(
       </h3>
     </header>
 
-    <div class="comments-list">
+    <div 
+        ref="commentsList"
+        class="comments-list"
+    >
       <div
         v-if="loading && !comments.length"
         class="comments-status"
@@ -477,6 +495,9 @@ watch(
   background: #fff;
   color: #222;
   box-shadow: -5px 0 25px rgb(0 0 0 / 20%);
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+
 }
 
 .comments-header {
@@ -499,6 +520,9 @@ watch(
   min-height: 0;
   overflow-y: auto;
   padding: 12px 0;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 .comments-status {
@@ -561,6 +585,7 @@ watch(
   border-radius: 9px;
   font: inherit;
   resize: vertical;
+  touch-action: pan-y;
 }
 
 .comment-form {
