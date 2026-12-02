@@ -337,5 +337,25 @@ export default {
     photoAlt: 'Projektfoto',
     viewerPhotoAlt: 'Projektfoto i fullskärmsläge',
     showing: 'Visar {current} av {total}',
-  }
+  },
+  comments: {
+    title: 'Kommentarer',
+    loading: 'Laddar kommentarer...',
+    empty: 'Inga kommentarer ännu',
+    placeholder: 'Skriv en kommentar...',
+    emoji: 'Emoticons',
+    send: 'Skicka',
+    sending: 'Skickar...',
+    save: 'Spara',
+    cancel: 'Avbryt',
+    edit: 'Redigera',
+    delete: 'Ta bort',
+    loadMore: 'Ladda mer',
+    confirmDelete: 'Är du säker på att du vill ta bort denna kommentar?',
+    loadError: 'Det gick inte att ladda kommentarer',
+    createError: 'Det gick inte att lägga till kommentar',
+    updateError: 'Det gick inte att uppdatera kommentar',
+    deleteError: 'Det gick inte att ta bort kommentar'
+  },
+
 }
