@@ -9,6 +9,7 @@ import type { ProjectReceipt } from '../../types/projectReceipts.type'
 import {
   useProjectImageInteractions,
 } from '../../components/composables/useProjectImageInteractions'
+import ProjectImageComments from '../../components/ProjectImageComments.vue'
 
 const props = defineProps<{
   projectId: string
@@ -534,6 +535,11 @@ function openReceiptInput(): void {
       >
         🗑
       </button>
+      <ProjectImageComments
+        v-if="currentViewerImage"
+        :image-id="currentViewerImage.id"
+        :is-admin="isAdmin"
+      />
     </div>
 
     <!-- ==================== FILE INPUT ==================== -->

@@ -338,5 +338,25 @@ export default {
     photoAlt: 'Zdjęcie projektu',
     viewerPhotoAlt: 'Zdjęcie projektu w widoku na pełnym ekranie',
     showing: 'Pokazuje {current} z {total}',
-  }
+  },
+  comments: {
+    title: 'Komentarze',
+    loading: 'Ładowanie komentarzy...',
+    empty: 'Brak komentarzy',
+    placeholder: 'Napisz komentarz...',
+    emoji: 'Emotki',
+    send: 'Wyślij',
+    sending: 'Wysyłanie...',
+    save: 'Zapisz',
+    cancel: 'Anuluj',
+    edit: 'Edytuj',
+    delete: 'Usuń',
+    loadMore: 'Załaduj więcej',
+    confirmDelete: 'Usunąć ten komentarz?',
+    loadError: 'Nie udało się załadować komentarzy',
+    createError: 'Nie udało się dodać komentarza',
+    updateError: 'Nie udało się zaktualizować komentarza',
+    deleteError: 'Nie udało się usunąć komentarza'
+  },
+
 }

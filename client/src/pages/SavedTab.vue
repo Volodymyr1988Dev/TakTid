@@ -19,7 +19,7 @@ import type { ProjectImage } from '../types/ProjectImage.type'
 import type { ViewerItem } from '../types/ViewerItem'
 import { useI18n } from 'vue-i18n'
 import { downloadImage } from '../utils/downloadImage'
-
+import ProjectImageComments from '../components/ProjectImageComments.vue'
 const { t } = useI18n()
 
 const props = defineProps<{
@@ -573,6 +573,7 @@ onBeforeUnmount(() => {
           @touchend="onTouchEnd"
           @touchcancel="onTouchEnd"
         >
+        
           <img
             :key="currentViewerItem.id"
             class="viewer-image"
@@ -582,6 +583,11 @@ onBeforeUnmount(() => {
             draggable="false"
           />
         </div>
+        <ProjectImageComments
+        v-if="currentImage"
+        :image-id="currentImage.id"
+        :is-admin="isAdmin"
+        />
       </div>
     </Teleport>
   </section>
@@ -772,7 +778,7 @@ onBeforeUnmount(() => {
   overflow: hidden;
   background: #000;
   color: #fff;
-  touch-action: none;
+  touch-action: auto;
 }
 
 .viewer-stage {

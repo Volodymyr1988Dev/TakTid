@@ -29,14 +29,14 @@ export class ProjectImageInteraction {
 
   @ManyToOne(
     () => User,
-    { onDelete: 'CASCADE' },
+    { onDelete: 'CASCADE', nullable: false },
   )
   @JoinColumn({ name: 'userId' })
   user!: User;
 
   @ManyToOne(
     () => ProjectImage,
-    { onDelete: 'CASCADE' },
+    { onDelete: 'CASCADE', nullable: false },
   )
   @JoinColumn({ name: 'imageId' })
   image!: ProjectImage;

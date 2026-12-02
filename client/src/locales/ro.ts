@@ -339,5 +339,25 @@ export default {
     photoAlt: 'Fotografie proiect',
     viewerPhotoAlt: 'Fotografie proiect în vizualizare pe ecran complet',
     showing: 'Se afișează {current} din {total}',
-  }
+  },
+  comments: {
+    title: 'Comentarii',
+    loading: 'Se încarcă comentariile...',
+    empty: 'Niciun comentariu încă',
+    placeholder: 'Scrie un comentariu...',
+    emoji: 'Emoticonuri',
+    send: 'Trimite',
+    sending: 'Se trimite...',
+    save: 'Salvează',
+    cancel: 'Anulează',
+    edit: 'Editează',
+    delete: 'Șterge',
+    loadMore: 'Încarcă mai mult',
+    confirmDelete: 'Ești sigur că vrei să ștergi acest comentariu?',
+    loadError: 'Încărcarea comentariilor a eșuat',
+    createError: 'Adăugarea comentariului a eșuat',
+    updateError: 'Actualizarea comentariului a eșuat',
+    deleteError: 'Ștergerea comentariului a eșuat'
+  },
+
 }
