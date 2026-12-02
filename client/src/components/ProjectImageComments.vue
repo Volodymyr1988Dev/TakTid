@@ -119,6 +119,11 @@ async function loadComments(
     page.value = data.page
     lastPage.value = data.lastPage
     total.value = data.total
+
+    console.log('COMMENTS ARRAY:', data.data)
+    console.log('FIRST COMMENT:', data.data?.[0])
+    console.log('COMMENT CONTENT:', data.data?.[0]?.content)
+    console.log('COMMENT AUTHOR:', data.data?.[0]?.author)
   } catch (err) {
     if (currentRequest === requestId) {
       console.error(
@@ -340,6 +345,10 @@ watch(
       >
         {{ t('comments.empty') }}
       </div>
+
+      <pre style="color: red; background: white; z-index: 99999;">
+        {{ JSON.stringify(comments, null, 2) }}
+      </pre>
 
       <article
         v-for="comment in comments"
