@@ -677,14 +677,18 @@ watch(
 }
 
 .comments-error {
+  margin: 6px 0 0;
   color: #dc2626;
   font-size: 12px;
 }
 
 @media (max-width: 640px) {
   .image-comments {
-    top: auto;
-    bottom: 0;
+    /*top: auto;
+    bottom: 0;*/
+    inset: auto 0 0;
+
+
     width: 100%;
     height: min(48dvh, 430px);
     padding: 12px;
