@@ -120,6 +120,66 @@ async function loadComments(
     lastPage.value = data.lastPage
     total.value = data.total
 
+    await nextTick()
+
+   const panel = document.querySelector<HTMLElement>(
+      '.image-comments',
+    )
+
+    if (!panel) {
+      console.warn('Comments panel not found')
+      return
+    }
+
+    const rows: Array<Record<string, unknown>> = []
+
+    let el: HTMLElement | null = panel
+
+    while (el) {
+      const s = getComputedStyle(el)
+      const r = el.getBoundingClientRect()
+
+      rows.push({
+        element:
+          el.tagName +
+          (typeof el.className === 'string' && el.className
+            ? '.' + el.className.split(' ').join('.')
+            : ''),
+        position: s.position,
+        display: s.display,
+        height: Math.round(r.height * 100) / 100,
+        width: Math.round(r.width * 100) / 100,
+        flex: s.flex,
+        flexDirection: s.flexDirection,
+        transform: s.transform,
+        overflow: s.overflow,
+      })
+
+      el = el.parentElement
+    }
+
+    console.table(rows)
+
+    console.log('offsetParent:', panel.offsetParent)
+    console.log('panel rect:', panel.getBoundingClientRect())
+
+    console.table(
+      Array.from(panel.children).map(child => {
+        const childEl = child as HTMLElement
+        const s = getComputedStyle(childEl)
+        const r = childEl.getBoundingClientRect()
+
+        return {
+          element: childEl.className || childEl.tagName,
+          height: r.height,
+          flex: s.flex,
+          flexShrink: s.flexShrink,
+          minHeight: s.minHeight,
+          position: s.position,
+        }
+      }),
+    )
+
   } catch (err) {
     if (currentRequest === requestId) {
       console.error(
