@@ -743,13 +743,12 @@ watch(
 
 @media (max-width: 640px) {
   .image-comments {
-    /*top: auto;
-    bottom: 0;*/
     inset: auto 0 0;
 
-
     width: 100%;
-    height: min(48dvh, 430px);
+    height: min(75dvh, 600px);
+    min-height: 280px;
+
     padding: 12px;
     border-radius: 16px 16px 0 0;
     box-shadow: 0 -5px 25px rgb(0 0 0 / 25%);
@@ -759,4 +758,16 @@ watch(
     margin-bottom: 8px;
   }
 }
+  /*.image-comments {
+    
+    inset: auto 0 0;
+
+
+    width: 100%;
+    height: min(48dvh, 430px);
+    padding: 12px;
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -5px 25px rgb(0 0 0 / 25%);
+  }
+}*/
 </style>
