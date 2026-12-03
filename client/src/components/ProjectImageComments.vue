@@ -22,7 +22,6 @@ import type {
 const props = defineProps<{
   imageId: string
   isAdmin: boolean
-  //currentUserId: string
 }>()
 const authStore = useAuthStore()
 const { t } = useI18n()
@@ -160,8 +159,6 @@ async function submitComment(): Promise<void> {
       value,
     )
 
-    // Якщо користувач уже перейшов до іншої фотографії,
-    // не додаємо старий коментар у нову гілку.
     if (
       requestedImageId !== props.imageId ||
       currentSubmitRequest !== submitRequestId
@@ -682,16 +679,4 @@ watch(
     margin-bottom: 8px;
   }
 }
-  /*.image-comments {
-    
-    inset: auto 0 0;
-
-
-    width: 100%;
-    height: min(48dvh, 430px);
-    padding: 12px;
-    border-radius: 16px 16px 0 0;
-    box-shadow: 0 -5px 25px rgb(0 0 0 / 25%);
-  }
-}*/
 </style>
