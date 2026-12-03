@@ -122,19 +122,14 @@ async function loadComments(
 
     await nextTick()
 
-    const item = document.querySelector('.comment-item')
-    const list = document.querySelector('.comments-list')
+    const list = commentsList.value
+    const item = list?.querySelector('.comment-item')
 
     console.table({
-      itemText: item?.textContent?.trim(),
       itemHeight: item?.getBoundingClientRect().height,
-      itemWidth: item?.getBoundingClientRect().width,
       listHeight: list?.getBoundingClientRect().height,
       listScrollHeight: list?.scrollHeight,
       listClientHeight: list?.clientHeight,
-      itemColor: item && getComputedStyle(item).color,
-      itemDisplay: item && getComputedStyle(item).display,
-      itemVisibility: item && getComputedStyle(item).visibility,
     })
 
   } catch (err) {
@@ -504,22 +499,27 @@ watch(
   top: 0;
   right: 0;
   z-index: 9002;
+
   display: flex;
   flex-direction: column;
+
   width: min(360px, 92vw);
   height: 100%;
+  min-height: 0;
   box-sizing: border-box;
+
   padding: 18px;
   background: #fff;
   color: #222;
+
   box-shadow: -5px 0 25px rgb(0 0 0 / 20%);
+
   touch-action: pan-y;
   overscroll-behavior: contain;
-
 }
 
 .comments-header {
-  flex-shrink: 0;
+  flex: 0 0 auto;
   border-bottom: 1px solid #e5e7eb;
 }
 
@@ -534,10 +534,15 @@ watch(
 }
 
 .comments-list {
-  flex: 1;
+  flex: 1 1 0;
   min-height: 0;
+  height: 0;
+
+  overflow-x: hidden;
   overflow-y: auto;
+
   padding: 12px 0;
+
   touch-action: pan-y;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
@@ -550,6 +555,8 @@ watch(
 }
 
 .comment-item {
+  display: block;
+  flex: 0 0 auto;
   padding: 12px 0;
   border-bottom: 1px solid #eee;
 }
@@ -607,7 +614,8 @@ watch(
 }
 
 .comment-form {
-  flex-shrink: 0;
+  flex: 0 0 auto;
+  min-height: 0;
   padding-top: 12px;
   border-top: 1px solid #e5e7eb;
 }
