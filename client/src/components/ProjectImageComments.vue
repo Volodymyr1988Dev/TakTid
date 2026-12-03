@@ -120,20 +120,6 @@ async function loadComments(
     lastPage.value = data.lastPage
     total.value = data.total
 
-    await nextTick()
-
-    const panel = document.querySelector('.image-comments')
-    const list = panel?.querySelector('.comments-list')
-
-    console.table({
-      panelHeight: panel?.getBoundingClientRect().height,
-      panelPosition: panel && getComputedStyle(panel).position,
-      listHeight: list?.getBoundingClientRect().height,
-      listClientHeight: list?.clientHeight,
-      listScrollHeight: list?.scrollHeight,
-      listFlex: list && getComputedStyle(list).flex,
-    })
-
   } catch (err) {
     if (currentRequest === requestId) {
       console.error(
@@ -505,7 +491,8 @@ watch(
   flex-direction: column;
 
   width: min(360px, 92vw);
-  height: auto;
+  height: 100vh;
+  height: 100dvh;
   min-height: 0;
   box-sizing: border-box;
 
