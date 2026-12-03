@@ -122,14 +122,16 @@ async function loadComments(
 
     await nextTick()
 
-    const list = commentsList.value
-    const item = list?.querySelector('.comment-item')
+    const panel = document.querySelector('.image-comments')
+    const list = panel?.querySelector('.comments-list')
 
     console.table({
-      itemHeight: item?.getBoundingClientRect().height,
+      panelHeight: panel?.getBoundingClientRect().height,
+      panelPosition: panel && getComputedStyle(panel).position,
       listHeight: list?.getBoundingClientRect().height,
-      listScrollHeight: list?.scrollHeight,
       listClientHeight: list?.clientHeight,
+      listScrollHeight: list?.scrollHeight,
+      listFlex: list && getComputedStyle(list).flex,
     })
 
   } catch (err) {
@@ -496,15 +498,14 @@ watch(
 <style scoped>
 .image-comments {
   position: absolute;
-  top: 0;
-  right: 0;
+  inset: 0 0 0 auto;
   z-index: 9002;
 
   display: flex;
   flex-direction: column;
 
   width: min(360px, 92vw);
-  height: 100%;
+  height: auto;
   min-height: 0;
   box-sizing: border-box;
 
@@ -534,9 +535,10 @@ watch(
 }
 
 .comments-list {
-  flex: 1 1 0;
+  flex: 1 1 auto;
   min-height: 0;
-  height: 0;
+  height: auto;
+  box-sizing: border-box;
 
   overflow-x: hidden;
   overflow-y: auto;
