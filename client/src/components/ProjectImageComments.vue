@@ -122,18 +122,20 @@ async function loadComments(
 
     await nextTick()
 
-    console.log('COMMENTS STATE:', comments.value)
-    console.log('LIST ELEMENT:', commentsList.value)
-    console.log('LIST TEXT:', commentsList.value?.innerText)
+    const item = document.querySelector('.comment-item')
+    const list = document.querySelector('.comments-list')
 
-    const article = commentsList.value?.querySelector('.comment-item')
-
-    console.log('ARTICLE ELEMENT:', article)
-    console.log('ARTICLE RECT:', article?.getBoundingClientRect())
-    console.log(
-      'ARTICLE STYLE:',
-      article ? getComputedStyle(article) : null,
-    )
+    console.table({
+      itemText: item?.textContent?.trim(),
+      itemHeight: item?.getBoundingClientRect().height,
+      itemWidth: item?.getBoundingClientRect().width,
+      listHeight: list?.getBoundingClientRect().height,
+      listScrollHeight: list?.scrollHeight,
+      listClientHeight: list?.clientHeight,
+      itemColor: item && getComputedStyle(item).color,
+      itemDisplay: item && getComputedStyle(item).display,
+      itemVisibility: item && getComputedStyle(item).visibility,
+    })
 
   } catch (err) {
     if (currentRequest === requestId) {
