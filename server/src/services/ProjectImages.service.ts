@@ -149,7 +149,10 @@ export class ProjectImagesService {
     
     const safePage = Math.floor(page);
     const safeLimit = Math.min(100, Math.floor(limit));
-    
+    if (safePage < 1 || safeLimit < 1) {
+      throw new BadRequestException('Invalid pagination')
+    }
+
     const [data, total] = await this.imageRepo.findAndCount({
       where: { project: { id: projectId } },
       order: { createdAt: 'DESC' },
