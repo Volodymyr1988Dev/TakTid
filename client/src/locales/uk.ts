@@ -336,6 +336,7 @@ export default {
     photoAlt: 'Фото проекту',
     viewerPhotoAlt: 'Фото проекту в повноекранному режимі',
     showing: 'Показано {current} з {total}',
+    comments: 'Коментарі',
   },
   comments: {
     title: 'Коментарі',

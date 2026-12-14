@@ -339,6 +339,7 @@ export default {
     photoAlt: 'Fotografie proiect',
     viewerPhotoAlt: 'Fotografie proiect în vizualizare pe ecran complet',
     showing: 'Se afișează {current} din {total}',
+    comments: 'Comentarii',
   },
   comments: {
     title: 'Comentarii',

@@ -17,7 +17,8 @@ export const useProjectImageStore = defineStore('projectImages', () => {
     loading.value = true
     try {
       const { data } = await getProjectImages(projectId)
-      images.value = data
+      //images.value = data
+      images.value = data.map(normalizeImage)
     } finally {
       loading.value = false
     }
@@ -55,6 +56,7 @@ export const useProjectImageStore = defineStore('projectImages', () => {
       ...image,
       isLiked: image.isLiked ?? false,
       isBookmarked: image.isBookmarked ?? false,
+      commentsCount: image.commentsCount ?? 0,
     };
   }
 
