@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { downloadImage } from '../../utils/downloadImage'
 import { useI18n } from 'vue-i18n'
 
@@ -216,6 +216,18 @@ function handleTouchEnd(
 function openReceiptInput(): void {
   receiptInput.value?.click()
 }
+
+const commentsOpen = ref(false)
+
+watch(
+  [
+    () => props.viewerOpen,
+    () => props.currentViewerItem?.id,
+  ],
+  () => {
+    commentsOpen.value = false
+  },
+)
 </script>
 
 <template>
@@ -535,10 +547,30 @@ function openReceiptInput(): void {
       >
         🗑
       </button>
-      <ProjectImageComments
+      <button
         v-if="currentViewerImage"
+        type="button"
+        class="fullscreen-comments-trigger"
+        :aria-expanded="commentsOpen"
+        :aria-label="`${t('photos.comments')}: ${currentViewerImage.commentsCount ?? 0}`"
+        @click.stop="commentsOpen = !commentsOpen"
+      >
+        <span>💬</span>
+        <span>{{ t('photos.comments') }}</span>
+        <span
+          v-if="currentViewerImage.commentsCount > 0"
+          class="comments-count"
+        >
+          {{ currentViewerImage.commentsCount }}
+        </span>
+      </button>
+
+      <!-- Панель коментарів -->
+      <ProjectImageComments
+        v-if="currentViewerImage && commentsOpen"
         :image-id="currentViewerImage.id"
         :is-admin="isAdmin"
+        @count-change="currentViewerImage.commentsCount = $event"
       />
     </div>
 
@@ -944,6 +976,47 @@ function openReceiptInput(): void {
 
 .fullscreen-download {
   right: 188px;
+}
+
+.fullscreen-comments-trigger {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9001;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  padding: 11px 18px;
+  border: 1px solid rgba(255, 255, 255, .2);
+  border-radius: 30px;
+
+  background: rgba(25, 25, 25, .82);
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+
+.fullscreen-comments-trigger:hover {
+  background: rgba(60, 60, 60, .95);
+}
+
+.comments-count {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+  background: #2563eb;
+  font-size: 12px;
 }
 
 @media (hover: none) {

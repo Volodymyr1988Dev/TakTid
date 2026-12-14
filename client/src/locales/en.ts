@@ -337,6 +337,7 @@ photos: {
     photoAlt: 'Project photo',
     viewerPhotoAlt: 'Project photo in fullscreen view',
     showing: 'Showing {shown} of {total}',
+    comments: 'Comments',
   },
   comments: {
     title: "Comments",

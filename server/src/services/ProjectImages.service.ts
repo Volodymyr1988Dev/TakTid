@@ -11,7 +11,8 @@ import { Projects } from '../entities';
 import cloudinary from '../config/cloudinary.config';
 import { Readable } from 'stream';
 import { UploadApiResponse } from 'cloudinary';
-import { Express } from 'express';
+//import { Express } from 'express';
+import { ProjectImageComment } from '../entities/Project/ProjectImageComment';
 import pLimit from 'p-limit';
 import {
   ProjectImageInteraction,
@@ -28,7 +29,10 @@ export class ProjectImagesService {
     private readonly projectRepo: Repository<Projects>,
 
     @InjectRepository(ProjectImageInteraction)
-  private readonly interactionRepo: Repository<ProjectImageInteraction>,
+    private readonly interactionRepo: Repository<ProjectImageInteraction>,
+
+    @InjectRepository(ProjectImageComment)
+    private readonly commentRepo: Repository<ProjectImageComment>,
   ) {}
 
   async uploadMultiple(
@@ -156,6 +160,23 @@ export class ProjectImagesService {
     });
     const imageIds = data.map((image) => image.id);
 
+    const commentCounts = imageIds.length
+      ? await this.commentRepo
+          .createQueryBuilder('comment')
+          .select('comment.imageId', 'imageId')
+          .addSelect('COUNT(*)', 'count')
+          .where('comment.imageId IN (:...imageIds)', { imageIds })
+          .groupBy('comment.imageId')
+          .getRawMany<{ imageId: string; count: string }>()
+      : [];
+
+    const commentsCountMap = new Map(
+      commentCounts.map(item => [
+        item.imageId,
+        Number(item.count),
+      ]),
+    );
+
     // Якщо сторінка порожня, не виконуємо зайвий запит.
     const interactions = imageIds.length
       ? await this.interactionRepo.find({
@@ -193,6 +214,7 @@ export class ProjectImagesService {
         ...image,
         isLiked: likedIds.has(image.id),
         isBookmarked: bookmarkedIds.has(image.id),
+        commentsCount: commentsCountMap.get(image.id) ?? 0,
       })),
       total,
       //page,

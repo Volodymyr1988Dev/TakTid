@@ -338,6 +338,7 @@ export default {
     photoAlt: 'Zdjęcie projektu',
     viewerPhotoAlt: 'Zdjęcie projektu w widoku na pełnym ekranie',
     showing: 'Pokazuje {current} z {total}',
+    comments: 'Komentarze',
   },
   comments: {
     title: 'Komentarze',

@@ -23,6 +23,11 @@ const props = defineProps<{
   imageId: string
   isAdmin: boolean
 }>()
+
+const emit = defineEmits<{
+  countChange: [count: number]
+}>()
+
 const authStore = useAuthStore()
 const { t } = useI18n()
 
@@ -117,7 +122,11 @@ async function loadComments(
 
     page.value = data.page
     lastPage.value = data.lastPage
+
+    //comments.value.push(data)
+
     total.value = data.total
+    emit('countChange', total.value)
   } catch (err) {
     if (currentRequest === requestId) {
       console.error(
@@ -168,6 +177,8 @@ async function submitComment(): Promise<void> {
 
     comments.value.push(data)
     total.value++
+
+    emit('countChange', total.value)
 
     content.value = ''
     expandedEmojis.value = false
@@ -253,6 +264,7 @@ async function removeComment(
     )
 
     total.value = Math.max(0, total.value - 1)
+    emit('countChange', total.value)
   } catch (err) {
     console.error(
       'Failed to delete comment:',

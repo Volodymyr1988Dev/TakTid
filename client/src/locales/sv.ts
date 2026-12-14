@@ -337,6 +337,7 @@ export default {
     photoAlt: 'Projektfoto',
     viewerPhotoAlt: 'Projektfoto i fullskärmsläge',
     showing: 'Visar {current} av {total}',
+    comments: 'Kommentarer',
   },
   comments: {
     title: 'Kommentarer',

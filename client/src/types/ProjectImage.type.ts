@@ -7,4 +7,5 @@ export interface ProjectImage {
   isLiked: boolean;
   isBookmarked: boolean;
   createdAt: string
+  commentsCount: number
 }
