@@ -12,7 +12,7 @@ import {
   ProjectImageInteraction,
   ProjectImageInteractionType,
 } from '../entities/Project/ProjectImageInteraction';
-
+import { ProjectImageComment } from '../entities/Project/ProjectImageComment';
 import { ProjectImage } from '../entities/Project/ProjectImages';
 
 @Injectable()
@@ -23,6 +23,9 @@ export class ProjectImageInteractionsService {
 
     @InjectRepository(ProjectImage)
     private readonly imageRepo: Repository<ProjectImage>,
+
+    @InjectRepository(ProjectImageComment)
+    private readonly commentRepo: Repository<ProjectImageComment>,
   ) {}
 
   // =========================
@@ -62,6 +65,32 @@ export class ProjectImageInteractionsService {
   // =========================
   // COMMON INTERACTION
   // =========================
+
+  private async getCommentsCountMap(
+    imageIds: string[],
+  ): Promise<Map<string, number>> {
+    if (!imageIds.length) {
+      return new Map();
+    }
+
+    const rows = await this.commentRepo
+      .createQueryBuilder('comment')
+      .select('comment.imageId', 'imageId')
+      .addSelect('COUNT(*)', 'count')
+      .where('comment.imageId IN (:...imageIds)', { imageIds })
+      .groupBy('comment.imageId')
+      .getRawMany<{
+        imageId: string;
+        count: string;
+      }>();
+
+    return new Map(
+      rows.map(row => [
+        row.imageId,
+        Number(row.count),
+      ]),
+    );
+  }
 
   private async setInteraction(
     userId: string,
@@ -115,15 +144,21 @@ export class ProjectImageInteractionsService {
     page = 1,
     limit = 20,
   ) {
+    if (
+      !Number.isFinite(page) ||
+      !Number.isFinite(limit)
+    ) {
+      throw new BadRequestException('Invalid pagination')
+    }
     const safePage = Math.max(1, Math.floor(page));
     const safeLimit = Math.min(
       100,
       Math.max(1, Math.floor(limit)),
     );
 
-    if (!Number.isFinite(safePage) || !Number.isFinite(safeLimit)) {
-      throw new BadRequestException('Invalid pagination');
-    }
+    if (safePage < 1 || safeLimit < 1) {
+    throw new BadRequestException('Invalid pagination')
+  }
 
     const [interactions, total] =
       await this.interactionRepo.findAndCount({
@@ -148,6 +183,8 @@ export class ProjectImageInteractionsService {
       .map((item) => item.image);
 
     const imageIds = images.map((image) => image.id);
+
+    const commentsCountMap = await this.getCommentsCountMap(imageIds);
 
     const allInteractions = imageIds.length
       ? await this.interactionRepo.find({
@@ -184,6 +221,7 @@ export class ProjectImageInteractionsService {
         ...image,
         isLiked: likedIds.has(image.id),
         isBookmarked: bookmarkedIds.has(image.id),
+        commentsCount: commentsCountMap.get(image.id) ?? 0,
       })),
       total,
       page: safePage,

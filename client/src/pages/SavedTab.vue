@@ -72,6 +72,24 @@ const {
   replaceViewerItems,
 } = viewer
 
+const commentsOpen = ref(false)
+
+watch(
+  [
+    () => viewerOpen.value,
+    () => currentViewerItem.value?.id,
+  ],
+  () => {
+    commentsOpen.value = false
+  },
+)
+
+function updateCommentsCount(count: number): void {
+  if (!currentImage.value) return
+
+  currentImage.value.commentsCount = count
+}
+
 const hasMore = computed(
   () => page.value < lastPage.value,
 )
@@ -100,6 +118,7 @@ function normalizeImage(image: ProjectImage): ProjectImage {
     ...image,
     isLiked: image.isLiked ?? false,
     isBookmarked: image.isBookmarked ?? false,
+    commentsCount: image.commentsCount ?? 0,
   }
 }
 
@@ -429,6 +448,16 @@ onBeforeUnmount(() => {
             :aria-label="image.isBookmarked ? t('photos.openPhoto') : t('photos.openPhoto')"
             @click="openImage(image)"
           >
+
+          <div
+            v-if="(image.commentsCount ?? 0) > 0"
+            class="image-comments-count"
+            :aria-label="`${t('photos.comments')}: ${image.commentsCount}`"
+          >
+            <span>💬</span>
+            <span>{{ image.commentsCount }}</span>
+          </div>
+
             <img
               :src="image.url"
               :alt="t('photos.photoAlt')"
@@ -566,6 +595,24 @@ onBeforeUnmount(() => {
                 />
             </svg>
         </button>
+        <button
+          v-if="currentImage"
+          type="button"
+          class="fullscreen-comments-trigger"
+          :aria-expanded="commentsOpen"
+          :aria-label="`${t('photos.comments')}: ${currentImage.commentsCount ?? 0}`"
+          @click.stop="commentsOpen = !commentsOpen"
+        >
+          <span>💬</span>
+          <span>{{ t('photos.comments') }}</span>
+
+          <span
+            v-if="currentImage.commentsCount > 0"
+            class="comments-count"
+          >
+            {{ currentImage.commentsCount }}
+          </span>
+        </button>
         <div
           class="viewer-stage"
           @touchstart="onTouchStart"
@@ -584,9 +631,10 @@ onBeforeUnmount(() => {
           />
         </div>
         <ProjectImageComments
-        v-if="currentImage"
+        v-if="currentImage && commentsOpen"
         :image-id="currentImage.id"
         :is-admin="isAdmin"
+        @count-change="updateCommentsCount"
         />
       </div>
     </Teleport>
@@ -896,6 +944,57 @@ onBeforeUnmount(() => {
 
 .viewer-download {
   right: 114px;
+}
+.image-comments-count {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border-radius: 20px;
+  background: rgb(0 0 0 / 65%);
+  color: white;
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.fullscreen-comments-trigger {
+  position: absolute;
+  z-index: 3;
+  right: 14px;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 9px 14px;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 30px;
+  background: rgb(25 25 25 / 82%);
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+
+.fullscreen-comments-trigger:hover {
+  background: rgb(60 60 60 / 95%);
+}
+
+.comments-count {
+  display: flex;
+  min-width: 22px;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  border-radius: 20px;
+  background: #2563eb;
+  font-size: 12px;
 }
 
 @media (min-width: 700px) {

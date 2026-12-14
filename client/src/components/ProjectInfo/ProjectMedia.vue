@@ -276,6 +276,15 @@ watch(
           "
         >
 
+        <div
+          v-if="(image.commentsCount ?? 0) > 0"
+          class="image-comments-count"
+          :aria-label="`${t('photos.comments')}: ${image.commentsCount}`"
+        >
+          <span aria-hidden="true">💬</span>
+          <span>{{ image.commentsCount }}</span>
+        </div>
+
         <div class="image-actions">
           <!-- LIKE -->
           <button
@@ -1017,6 +1026,26 @@ watch(
   border-radius: 20px;
   background: #2563eb;
   font-size: 12px;
+}
+.image-comments-count {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 4;
+
+  display: flex;
+  align-items: center;
+  gap: 5px;
+
+  padding: 5px 8px;
+  border-radius: 20px;
+
+  background: rgb(0 0 0 / 70%);
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+
+  pointer-events: none;
 }
 
 @media (hover: none) {
