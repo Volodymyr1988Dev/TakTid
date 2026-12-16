@@ -26,6 +26,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   countChange: [count: number]
+  close: []
 }>()
 
 const authStore = useAuthStore()
@@ -330,6 +331,15 @@ watch(
         {{ t('comments.title') }}
         <span>({{ total }})</span>
       </h3>
+      <button
+        type="button"
+        class="comments-close"
+        :aria-label="t('comments.close')"
+        :title="t('comments.close')"
+        @click.stop="emit('close')"
+      >
+        ×
+      </button>
     </header>
 
     <div 
@@ -517,6 +527,11 @@ watch(
 .comments-header {
   flex: 0 0 auto;
   border-bottom: 1px solid #e5e7eb;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .comments-header h3 {
@@ -528,7 +543,26 @@ watch(
   color: #888;
   font-weight: 400;
 }
+.comments-close {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-bottom: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #f1f1f1;
+  color: #333;
+  font-size: 25px;
+  line-height: 1;
+  cursor: pointer;
+}
 
+.comments-close:hover {
+  background: #e2e2e2;
+}
 .comments-list {
   flex: 1 1 auto;
   min-height: 0;

@@ -357,7 +357,8 @@ export default {
     loadError: 'Nie udało się załadować komentarzy',
     createError: 'Nie udało się dodać komentarza',
     updateError: 'Nie udało się zaktualizować komentarza',
-    deleteError: 'Nie udało się usunąć komentarza'
+    deleteError: 'Nie udało się usunąć komentarza',
+    close: 'Zamknij',
   },
 
 }
