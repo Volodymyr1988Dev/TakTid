@@ -556,21 +556,26 @@ watch(
       >
         🗑
       </button>
+      <!--class="fullscreen-comments-trigger"-->
       <button
         v-if="currentViewerImage"
         type="button"
-        class="fullscreen-comments-trigger"
+        class="fullscreen-comments-bar"
+        :class="{ active: commentsOpen }"
         :aria-expanded="commentsOpen"
         :aria-label="`${t('photos.comments')}: ${currentViewerImage.commentsCount ?? 0}`"
         @click.stop="commentsOpen = !commentsOpen"
       >
-        <span>💬</span>
-        <span>{{ t('photos.comments') }}</span>
-        <span
-          v-if="currentViewerImage.commentsCount > 0"
-          class="comments-count"
-        >
-          {{ currentViewerImage.commentsCount }}
+        <span class="comments-bar-icon">💬</span>
+        <span class="comments-bar-text">{{ t('photos.comments') }}</span>
+        <!--v-if="currentViewerImage.commentsCount > 0" 
+        class="comments-count"-->
+        <span class="comments-bar-count">
+          {{ currentViewerImage.commentsCount ?? 0 }}
+        </span>
+
+        <span class="comments-bar-hint">
+          {{ commentsOpen ? '▲' : '＋' }}
         </span>
       </button>
 
@@ -580,6 +585,7 @@ watch(
         :image-id="currentViewerImage.id"
         :is-admin="isAdmin"
         @count-change="currentViewerImage.commentsCount = $event"
+        @close="commentsOpen = false"
       />
     </div>
 
@@ -986,7 +992,7 @@ watch(
 .fullscreen-download {
   right: 188px;
 }
-
+/*
 .fullscreen-comments-trigger {
   position: absolute;
   bottom: 24px;
@@ -1026,7 +1032,71 @@ watch(
   border-radius: 20px;
   background: #2563eb;
   font-size: 12px;
+}*/
+.fullscreen-comments-bar {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9001;
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  width: min(420px, calc(100% - 32px));
+  min-height: 46px;
+  padding: 0 15px;
+
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 10px;
+
+  background: rgba(25, 25, 25, .78);
+  color: white;
+
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+
+  backdrop-filter: blur(8px);
+  transition: background .2s ease;
 }
+
+.fullscreen-comments-bar:hover,
+.fullscreen-comments-bar.active {
+  background: rgba(55, 55, 55, .92);
+}
+
+.comments-bar-icon {
+  font-size: 17px;
+}
+
+.comments-bar-text {
+  flex: 1;
+  opacity: .9;
+}
+
+.comments-bar-count {
+  min-width: 24px;
+  height: 24px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0 7px;
+  border-radius: 20px;
+
+  background: rgba(255, 255, 255, .16);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.comments-bar-hint {
+  font-size: 12px;
+  opacity: .65;
+}
+
 .image-comments-count {
   position: absolute;
   top: 8px;

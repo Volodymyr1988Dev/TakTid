@@ -357,6 +357,7 @@ photos: {
     createError: "Failed to add comment",
     updateError: "Failed to update comment",
     deleteError: "Failed to delete comment",
+    close: "Close",
   },
 
 }

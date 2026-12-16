@@ -464,7 +464,7 @@ onBeforeUnmount(() => {
               loading="lazy"
             />
           </button>
-
+          <!--
           <div class="image-actions">
             <button
               type="button"
@@ -495,6 +495,42 @@ onBeforeUnmount(() => {
                     d="M7 3.75h10a1.75 1.75 0 0 1 1.75 1.75v15L12 16l-6.75 4.5v-15A1.75 1.75 0 0 1 7 3.75Z"
                 />
                 </svg>
+            </button>
+          -->
+          <div class="image-actions">
+            <!-- У списку вподобаних показуємо тільки серце -->
+            <button
+              v-if="mode === 'likes'"
+              type="button"
+              class="image-action like-action"
+              :class="{ selected: image.isLiked }"
+              :disabled="isInteractionBusy(image.id, 'like')"
+              :aria-label="image.isLiked ? t('photos.removeLike') : t('photos.addLike')"
+              @click="handleLike(image)"
+            >
+              {{ image.isLiked ? '♥' : '♡' }}
+            </button>
+
+            <!-- У списку закладок показуємо тільки закладку -->
+            <button
+              v-else
+              type="button"
+              class="image-action bookmark-action"
+              :class="{ selected: image.isBookmarked }"
+              :disabled="isInteractionBusy(image.id, 'bookmark')"
+              :aria-label="image.isBookmarked ? t('photos.removeBookmark') : t('photos.addBookmark')"
+              @click="handleBookmark(image)"
+            >
+              <svg
+                class="bookmark-icon"
+                :class="{ selected: image.isBookmarked }"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  d="M7 3.75h10a1.75 1.75 0 0 1 1.75 1.75v15L12 16l-6.75 4.5v-15A1.75 1.75 0 0 1 7 3.75Z"
+                />
+              </svg>
             </button>
           </div>
         </article>
@@ -541,12 +577,7 @@ onBeforeUnmount(() => {
         <div class="viewer-counter">
         {{ viewerIndex + 1 }} / {{ viewerItems.length }}
         </div>
-        <!--<div class="viewer-counter">
-          {{ viewerItems.findIndex(item => item.id === currentViewerItem?.id) + 1 }}
-          /
-          {{ viewerItems.length }}
-        </div>-->
-
+        <!--
         <button
           v-if="currentImage?.isLiked !== undefined"
           type="button"
@@ -575,7 +606,41 @@ onBeforeUnmount(() => {
                 d="M7 3.75h10a1.75 1.75 0 0 1 1.75 1.75v15L12 16l-6.75 4.5v-15A1.75 1.75 0 0 1 7 3.75Z"
                 />
             </svg>
-            <!--{{ currentImage.isBookmarked ? '▮' : '▯' }}-->
+        </button>
+        -->
+
+        <button
+          v-if="currentImage && mode === 'likes'"
+          type="button"
+          class="viewer-action viewer-like"
+          :class="{ selected: currentImage.isLiked }"
+          :disabled="isInteractionBusy(currentImage.id, 'like')"
+          :aria-label="currentImage.isLiked ? t('photos.removeLike') : t('photos.addLike')"
+          @click="handleViewerLike"
+        >
+          {{ currentImage.isLiked ? '♥' : '♡' }}
+        </button>
+
+        <!-- Закладка тільки у вкладці "Закладки" -->
+        <button
+          v-if="currentImage && mode === 'bookmarks'"
+          type="button"
+          class="viewer-action viewer-bookmark"
+          :class="{ selected: currentImage.isBookmarked }"
+          :disabled="isInteractionBusy(currentImage.id, 'bookmark')"
+          :aria-label="currentImage.isBookmarked ? t('photos.removeBookmark') : t('photos.addBookmark')"
+          @click="handleViewerBookmark"
+        >
+          <svg
+            class="bookmark-icon"
+            :class="{ selected: currentImage.isBookmarked }"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path
+              d="M7 3.75h10a1.75 1.75 0 0 1 1.75 1.75v15L12 16l-6.75 4.5v-15A1.75 1.75 0 0 1 7 3.75Z"
+            />
+          </svg>
         </button>
         <button
             v-if="isAdmin && currentImage"
@@ -595,22 +660,31 @@ onBeforeUnmount(() => {
                 />
             </svg>
         </button>
+        <!--class="fullscreen-comments-trigger"-->
         <button
           v-if="currentImage"
           type="button"
-          class="fullscreen-comments-trigger"
+          class="fullscreen-comments-bar"
+          :class="{ active: commentsOpen }"
           :aria-expanded="commentsOpen"
           :aria-label="`${t('photos.comments')}: ${currentImage.commentsCount ?? 0}`"
           @click.stop="commentsOpen = !commentsOpen"
         >
-          <span>💬</span>
-          <span>{{ t('photos.comments') }}</span>
-
+          <span class="comments-bar-icon">💬</span>
+          <span class="comments-bar-text">{{ t('photos.comments') }}</span>
+          <!--
           <span
-            v-if="currentImage.commentsCount > 0"
+            v-if="(currentImage.commentsCount ?? 0) > 0"
             class="comments-count"
           >
             {{ currentImage.commentsCount }}
+          </span>
+          -->
+          <span class="comments-bar-count">
+            {{ currentImage.commentsCount ?? 0 }}
+          </span>
+          <span class="comments-bar-hint">
+            {{ commentsOpen ? '▲' : '＋' }}
           </span>
         </button>
         <div
@@ -635,6 +709,7 @@ onBeforeUnmount(() => {
         :image-id="currentImage.id"
         :is-admin="isAdmin"
         @count-change="updateCommentsCount"
+        @close="commentsOpen = false"
         />
       </div>
     </Teleport>
@@ -960,7 +1035,7 @@ onBeforeUnmount(() => {
   font-size: 12px;
   pointer-events: none;
 }
-
+/*
 .fullscreen-comments-trigger {
   position: absolute;
   z-index: 3;
@@ -995,6 +1070,69 @@ onBeforeUnmount(() => {
   border-radius: 20px;
   background: #2563eb;
   font-size: 12px;
+}*/
+.fullscreen-comments-bar {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9001;
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  width: min(420px, calc(100% - 32px));
+  min-height: 46px;
+  padding: 0 15px;
+
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 10px;
+
+  background: rgba(25, 25, 25, .78);
+  color: white;
+
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+
+  backdrop-filter: blur(8px);
+  transition: background .2s ease;
+}
+
+.fullscreen-comments-bar:hover,
+.fullscreen-comments-bar.active {
+  background: rgba(55, 55, 55, .92);
+}
+
+.comments-bar-icon {
+  font-size: 17px;
+}
+
+.comments-bar-text {
+  flex: 1;
+  opacity: .9;
+}
+
+.comments-bar-count {
+  min-width: 24px;
+  height: 24px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0 7px;
+  border-radius: 20px;
+
+  background: rgba(255, 255, 255, .16);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.comments-bar-hint {
+  font-size: 12px;
+  opacity: .65;
 }
 
 @media (min-width: 700px) {

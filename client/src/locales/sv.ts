@@ -356,7 +356,8 @@ export default {
     loadError: 'Det gick inte att ladda kommentarer',
     createError: 'Det gick inte att lägga till kommentar',
     updateError: 'Det gick inte att uppdatera kommentar',
-    deleteError: 'Det gick inte att ta bort kommentar'
+    deleteError: 'Det gick inte att ta bort kommentar',
+    close: 'Stäng',
   },
 
 }

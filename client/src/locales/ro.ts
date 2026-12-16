@@ -358,7 +358,8 @@ export default {
     loadError: 'Încărcarea comentariilor a eșuat',
     createError: 'Adăugarea comentariului a eșuat',
     updateError: 'Actualizarea comentariului a eșuat',
-    deleteError: 'Ștergerea comentariului a eșuat'
+    deleteError: 'Ștergerea comentariului a eșuat',
+    close: 'Închide',
   },
 
 }
