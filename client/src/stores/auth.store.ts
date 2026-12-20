@@ -27,6 +27,41 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }  
 */
+  let initAuthPromise: Promise<void> | null = null
+
+async function initAuth(force = false): Promise<void> {
+  if (initAuthPromise) {
+    return initAuthPromise
+  }
+
+  if (isInitialized.value && !force) {
+    return
+  }
+
+  initAuthPromise = (async () => {
+    try {
+      const { data } = await authApi.refresh()
+
+      if (data?.user) {
+        user.value = data.user
+      } else {
+        clearAuth()
+      }
+    } catch (error) {
+      clearAuth()
+      console.error('Auth initialization failed:', error)
+    } finally {
+      isInitialized.value = true
+    }
+  })()
+
+  try {
+    await initAuthPromise
+  } finally {
+    initAuthPromise = null
+  }
+}
+  /*
   async function initAuth(force = false) {
     if (isInitialized.value && !force) {
         return;
@@ -40,7 +75,7 @@ export const useAuthStore = defineStore('auth', () => {
     } finally {
       isInitialized.value = true
     }
-  }
+  }*/
 
   async function fetchMe() {
 

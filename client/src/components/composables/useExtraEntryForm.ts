@@ -100,7 +100,7 @@ async function save(): Promise<DayEntry | null> {
         date: props.date,
         startTime: normalizeTime(startRef.value),
         endTime: normalizeTime(endRef.value),
-        breakMinutes: normalizeBreakMinutes(breakMinutesRef.value),
+        breakMinutes: breakMin, //normalizeBreakMinutes(breakMinutesRef.value),
         comment: commentRef.value,
       })
     }
@@ -112,6 +112,8 @@ async function save(): Promise<DayEntry | null> {
     try {
       await images.upload(props.projectId.value)
     } catch (e) {
+      //console.error('[Images] Upload failed:', e)
+      toast.error(t('errors.imageUploadFailed'))
       console.error('[Images] ' + t('errors.imageUploadFailed'), e)
     }
 

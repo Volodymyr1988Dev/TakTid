@@ -34,9 +34,7 @@ export function useTimeEntryImages() {
   }
 
   function removeAt(index: number) {
-    const url = previews.value[index]
-
-    if (!url) return
+    if (!previews.value[index]) return
     files.value = files.value.filter((_, i) => i !== index)
     rebuildPreviews()
   }

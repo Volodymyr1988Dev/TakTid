@@ -31,7 +31,9 @@ const bottomTab = ref<'time' | 'projects' | 'list' | 'helpers' | 'stats' | 'save
     Loading...
   </div>
   <div v-else class="page">
-    <TimeTab v-if="bottomTab === 'time'"
+    <!--v-if="bottomTab === 'time'"  v-if="auth.isAuthenticated && bottomTab === 'time'"-->
+    <TimeTab 
+    v-if="bottomTab === 'time'"
     :is-admin="isAdmin" 
     />
     <ProjectsTab
