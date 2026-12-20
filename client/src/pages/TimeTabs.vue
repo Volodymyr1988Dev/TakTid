@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import dayjs, { Dayjs } from 'dayjs'
 
 import WeekView from '../components/calendar/WeekView.vue'
@@ -24,16 +24,19 @@ import { useSuggestionsStore } from '../stores/suggestions.store'
 import { useI18n } from 'vue-i18n'
 import { isCountedInTotal } from '../components/helpers/helpers'
 import { useTimePeriodLockStore } from '../stores/timePeriodLock.store'
+import type { CalendarMode, CalendarViewState, CalendarSnapshot } from '../types/Calendar.type'
 
 defineProps<{
   isAdmin: boolean
 }>()
 const { t } = useI18n()
-type ViewState = 'calendar' | 'tabs' |'dayEntries' | 'modal'
-const view = ref<ViewState>('calendar')
+//type ViewState = 'calendar' | 'tabs' |'dayEntries' | 'modal'
+//const view = ref<ViewState>('calendar')
+const view = ref<CalendarViewState>('calendar')
+
 const navigating = ref(false)
-const mode = ref<'week' | 'month'>('week')
-const current = ref(dayjs())
+//const mode = ref<'week' | 'month'>('week')
+//const current = ref(dayjs())
 
 const entries = ref<DayEntry[]>([])
 const selectedDayEntries = ref<DayEntry[]>([])
@@ -45,6 +48,78 @@ const auth = useAuthStore()
 const projectStore = useProjectStore()
 const lockStore = useTimePeriodLockStore()
 //const isAdmin = computed(() => auth.user?.isAdmin === true)
+
+/*type CalendarMode = 'week' | 'month'
+
+interface CalendarSnapshot {
+  mode: CalendarMode
+  currentDate: string
+}*/
+
+//const calendarStorageKey = `taktid-calendar-snapshot-${auth.user?.id ?? 'default'}`
+const calendarStorageKey = auth.user?.id
+  ? `taktid-calendar-snapshot-${auth.user.id}`
+  : null
+function restoreCalendarSnapshot(): CalendarSnapshot {
+  const fallback: CalendarSnapshot = {
+    mode: 'week',
+    currentDate: dayjs().format('YYYY-MM-DD'),
+  }
+
+  try {
+     if (!calendarStorageKey) return fallback
+    const saved = localStorage.getItem(calendarStorageKey)
+
+    if (!saved) return fallback
+
+    const parsed = JSON.parse(saved) as Partial<CalendarSnapshot>
+
+    if (
+      (parsed.mode !== 'week' && parsed.mode !== 'month') ||
+      typeof parsed.currentDate !== 'string' ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(parsed.currentDate) ||
+      !dayjs(parsed.currentDate).isValid() ||
+      dayjs(parsed.currentDate).format('YYYY-MM-DD') !== parsed.currentDate
+    ) {
+      return fallback
+    }
+
+    return {
+      mode: parsed.mode,
+      currentDate: parsed.currentDate,
+    }
+  } catch {
+    return fallback
+  }
+}
+
+const initialCalendarSnapshot = restoreCalendarSnapshot()
+
+const mode = ref<CalendarMode>(
+  initialCalendarSnapshot.mode,
+)
+
+const current = ref(
+  dayjs(initialCalendarSnapshot.currentDate),
+)
+
+function saveCalendarSnapshot(): void {
+  try {
+    if (!calendarStorageKey) return
+    const snapshot: CalendarSnapshot = {
+      mode: mode.value,
+      currentDate: current.value.format('YYYY-MM-DD'),
+    }
+
+    localStorage.setItem(
+      calendarStorageKey,
+      JSON.stringify(snapshot),
+    )
+  } catch (error) {
+    console.error('Calendar snapshot save failed:', error)
+  }
+}
+
 const selectedDayLocked = computed(
   () => lockStore.status?.locked ?? true,
 )
@@ -80,21 +155,10 @@ const monthWeekStatuses = computed(() =>
   ),
 )
 
-// Do not offer bulk closing until every week has a loaded status.
-/*const monthStatusesLoaded = computed(() =>
-  monthWeekStatuses.value.every(status => status !== undefined),
-)
-const monthHasOpenWeeks = computed(() =>
-  monthStatusesLoaded.value &&
-  monthWeekStatuses.value.some(status => status?.locked === false),
-)*/
 const monthStatusesLoaded = computed(() =>
   monthWeekStatuses.value.every(status => status !== null),
-)/*
-const monthHasOpenWeeks = computed(() =>
-  monthStatusesLoaded.value &&
-  monthWeekStatuses.value.some(status => status?.locked === false),
-)*/
+)
+
 const monthAllLocked = computed(() =>
   monthStatusesLoaded.value &&
   monthWeekStatuses.value.every(status => status?.locked === true),
@@ -104,12 +168,6 @@ const monthLocked = computed(() =>
   monthStatusesLoaded.value ? monthAllLocked.value : true,
 )
 
-
-// The month is considered locked only if every week is locked.
-/*const monthAllLocked = computed(() =>
-  monthStatusesLoaded.value &&
-  monthWeekStatuses.value.every(status => status?.locked === true),
-)*/
 async function toggleMonthLock() {
   if (!monthStatusesLoaded.value) return
 
@@ -274,7 +332,7 @@ async function loadEntries() {
     mode.value === 'week'
       ? current.value.clone().endOf('isoWeek')
       : current.value.clone().endOf('month')
-
+  /*
   await projectStore.load()
   const [timeEntries, assignments] = await Promise.all([
     getTimeEntries(from.format('YYYY-MM-DD'), to.format('YYYY-MM-DD')),
@@ -285,8 +343,55 @@ async function loadEntries() {
   
   if (id !== loadCounter) return
 
-  entries.value = mapToDayEntries(timeEntries, assignments)
+  entries.value = mapToDayEntries(timeEntries, assignments)*/
+
+  try {
+    await projectStore.load()
+
+    const [timeEntries, assignments] = await Promise.all([
+      getTimeEntries(
+        from.format('YYYY-MM-DD'),
+        to.format('YYYY-MM-DD'),
+      ),
+      getProjectAssignments(
+        from.format('YYYY-MM-DD'),
+        to.format('YYYY-MM-DD'),
+      ).catch(() => []),
+    ])
+    await loadVisibleLockStatuses(from, to)
+
+    if (id !== loadCounter) return
+
+    entries.value = mapToDayEntries(timeEntries, assignments)
+    if (selectedDay.value) {
+      selectedDayEntries.value = entries.value.filter(
+        e => dayjs(e.date).isSame(selectedDay.value, 'day'),
+      )
+
+      await lockStore.loadStatus(
+        selectedDay.value.format('YYYY-MM-DD'),
+      )
+    }
+  } catch (error) {
+    if (id !== loadCounter) return
+
+    console.error('Failed to load calendar entries:', error)
+  }
 }
+
+function handleAppResume() {
+  if (!auth.isAuthenticated || !auth.isInitialized) return
+
+  void loadEntries()
+}
+
+onMounted(() => {
+  window.addEventListener('app:resume', handleAppResume)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('app:resume', handleAppResume)
+})
 
 const totals = computed<Totals>(() => {
   return entries.value
@@ -430,6 +535,14 @@ function prev() {
     mode.value === 'week'
       ? current.value.clone().subtract(1, 'week')
       : current.value.clone().subtract(1, 'month')
+    saveCalendarSnapshot()  
+}
+
+function setCalendarMode(value: CalendarMode) {
+  if (mode.value === value) return
+
+  mode.value = value
+  saveCalendarSnapshot()
 }
 
 function next() {
@@ -437,6 +550,7 @@ function next() {
     mode.value === 'week'
       ? current.value.clone().add(1, 'week')
       : current.value.clone().add(1, 'month')
+  saveCalendarSnapshot()    
 }
 
 function addWork() {
@@ -482,7 +596,11 @@ async function toggleWeekLock() {
 
 <template>
   <template v-if="view === 'calendar'">
-    <SegmentedTabs v-model="mode" />
+    <!--v-model="mode" -->
+    <SegmentedTabs 
+      :model-value="mode"
+      @update:model-value="setCalendarMode"
+    />
 
     <Toolbar
       :title="mode === 'week'

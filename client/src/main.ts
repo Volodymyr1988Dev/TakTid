@@ -2,7 +2,7 @@ import { createApp } from 'vue'
 import { createPinia } from 'pinia';
 import router from './router';
 import App from './App.vue'
-import { useAuthStore } from './stores/auth.store'; 
+//import { useAuthStore } from './stores/auth.store'; 
 import dayjs from 'dayjs'
 import weekOfYear from 'dayjs/plugin/weekOfYear'
 import isoWeek from 'dayjs/plugin/isoWeek'
@@ -36,7 +36,7 @@ app.use(router);
 
 app.use(i18n)
 await initLanguage()
-const auth = useAuthStore()
+//const auth = useAuthStore()
 
 app.use(PrimeVue, {
     theme: {
@@ -46,14 +46,47 @@ app.use(PrimeVue, {
         }
     }
 })
+let hiddenAt: number | null = null
 
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState === 'hidden') {
+    hiddenAt = Date.now()
+    return
+  }
+
+  if (document.visibilityState !== 'visible') return
+  if (hiddenAt === null) return
+
+  const hiddenDuration = Date.now() - hiddenAt
+  hiddenAt = null
+
+  // Не робимо нічого після короткого перемикання вкладок
+  if (hiddenDuration < 2 * 60 * 1000) return
+
+  window.dispatchEvent(new Event('app:resume'))
+  // Перевіряємо/відновлюємо сесію
+  /*await auth.initAuth(true)
+
+  if (auth.isAuthenticated) {
+    window.dispatchEvent(new Event('app:resume'))
+  } else if (router.currentRoute.value.meta.requiresAuth) {
+    await router.replace('/login')
+  }*/
+})
+/*
 document.addEventListener("visibilitychange", async () => {
   if (document.visibilityState === "visible") {
     try {
-      await auth.initAuth()
+      await auth.initAuth(true)
+      if (auth.isAuthenticated) {
+        window.dispatchEvent(new Event('app:resume'))
+      } else if (router.currentRoute.value.meta.requiresAuth) {
+        await router.replace('/login')
+      }
     } catch {
       console.log("Session restore failed")
     }
   }
-})
+})*/
+await router.isReady()
 app.mount('#app')

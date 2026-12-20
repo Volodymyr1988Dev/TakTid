@@ -128,6 +128,7 @@ watch(
           await images.upload(props.projectId.value)
         } catch (e) {
           console.error('[Images] ' + t('errors.imageUploadFailed'), e)
+          toast.error(t('errors.imageUploadFailed'))
         }
       return {
         id: saved.id,

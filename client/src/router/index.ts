@@ -44,6 +44,7 @@ const router = createRouter({
     {
       path: '/projects/:id',
       component: ProjectInfo,
+      meta: { requiresAuth: true },
     },
     {
       path: '/account',
