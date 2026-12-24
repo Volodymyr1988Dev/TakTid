@@ -49,6 +49,38 @@ const auth = useAuthStore();
 
 await auth.initAuth();
 
+const APP_RESUME_THRESHOLD = 2 * 60 * 1000
+
+let hiddenAt: number | null = null
+
+document.addEventListener(
+  'visibilitychange',
+  () => {
+    if (document.visibilityState === 'hidden') {
+      hiddenAt = Date.now()
+      return
+    }
+
+    if (
+      document.visibilityState !== 'visible' ||
+      hiddenAt === null
+    ) {
+      return
+    }
+
+    const hiddenDuration =
+      Date.now() - hiddenAt
+
+    hiddenAt = null
+
+    if (hiddenDuration < APP_RESUME_THRESHOLD) {
+      return
+    }
+
+    window.dispatchEvent(new Event('app:resume'))
+  },
+)
+
 app.use(router);
 /*
 let hiddenAt: number | null = null

@@ -13,14 +13,30 @@ import type { ProjectImage } from '../types/ProjectImage.type'
 export const useProjectImageStore = defineStore('projectImages', () => {
   const images = ref<ProjectImage[]>([])
   const loading = ref(false)
+  let requestId = 0
+  let activeProjectId: string | null = null
+
   async function load(projectId: string) {
+    const currentRequestId = ++requestId
+    activeProjectId = projectId
     loading.value = true
     try {
       const { data } = await getProjectImages(projectId)
       //images.value = data
+      if (
+          currentRequestId !== requestId ||
+          activeProjectId !== projectId
+        ) {
+          return
+        }
       images.value = data.map(normalizeImage)
+    } catch (error) {
+      console.error('Error loading project images:', error)
     } finally {
-      loading.value = false
+      //loading.value = false
+      if (currentRequestId === requestId) {
+        loading.value = false
+      }
     }
   }
 
@@ -29,6 +45,13 @@ export const useProjectImageStore = defineStore('projectImages', () => {
     page: number,
     limit: number,
   ) {
+    if (activeProjectId !== projectId) {
+        requestId++
+        activeProjectId = projectId
+        images.value = []
+      }
+
+    const currentRequestId = ++requestId
     loading.value = true
     try {
       const { data } = await getProjectImagesPaginated(
@@ -36,6 +59,12 @@ export const useProjectImageStore = defineStore('projectImages', () => {
         page,
         limit,
       )
+      if (
+          currentRequestId !== requestId ||
+          activeProjectId !== projectId
+        ) {
+          return null //data
+        }
       const normalizedImages = data.data.map(normalizeImage);
       if (page === 1) {
         //images.value = data.data
@@ -46,8 +75,14 @@ export const useProjectImageStore = defineStore('projectImages', () => {
       }
 
       return data
+    } catch (error) {
+      console.error('Error loading project images:', error)
+      return null
     } finally {
-      loading.value = false
+      //loading.value = false
+      if (currentRequestId === requestId) {
+        loading.value = false
+      }
     }
   }
 
@@ -64,10 +99,20 @@ export const useProjectImageStore = defineStore('projectImages', () => {
     if (!projectId || files.length === 0) return
     const { data } = await uploadProjectImages(projectId, files)
     //images.value.unshift(...data)
-    images.value.unshift(...data.map(normalizeImage))
+    //images.value.unshift(...data.map(normalizeImage))
+    if (activeProjectId === projectId) {
+        images.value.unshift(...data.map(normalizeImage))
+      }
   }
 
-  async function remove(imageId: string) {
+  function clear(): void {
+      requestId++
+      activeProjectId = null
+      images.value = []
+      loading.value = false
+    }
+
+  async function remove(imageId: string): Promise<void> {
     await removeProjectImage(imageId)
     images.value = images.value.filter(i => i.id !== imageId)
   }
@@ -79,5 +124,6 @@ export const useProjectImageStore = defineStore('projectImages', () => {
     loadPaginated,
     upload,
     remove,
+    clear,
   }
 })

@@ -11,6 +11,7 @@ import { useStatsStore } from '../../../stores/stats.store'
 
 import type { ProjectStats } from '../../../types/projectStats.type'
 import type { TimeEntry } from '../../../types/TimeEntry.type'
+import { useAppResume } from '../useAppResume'
 
 const EMPLOYER_TAX = 0.3142
 const EMPLOYER_MULTIPLIER = 1.55
@@ -27,6 +28,7 @@ export function useProjectInfo(
   const stats = ref<ProjectStats | null>(null)
 
   const loading = ref(true)
+  const refreshing = ref(false)
   const error = ref<string | null>(null)
 
   const area = ref<number | null>(null)
@@ -47,8 +49,14 @@ export function useProjectInfo(
 
   const loadingDetails = ref(false)
 
-  let statsRequestId = 0
+  interface LoadStatsOptions {
+    silent?: boolean
+  }
 
+  let statsRequestId = 0
+  let loadingRequestId = 0
+  let refreshingRequestId = 0
+  /*
   async function loadStats(): Promise<void> {
     const id = projectId.value
 
@@ -117,7 +125,127 @@ export function useProjectInfo(
         loading.value = false
       }
     }
-  }
+  }*/
+
+async function loadStats(
+    options: LoadStatsOptions = {},
+  ): Promise<void> {
+    const { silent = false } = options
+    const id = projectId.value
+
+    if (!id) {
+      stats.value = null
+
+      if (!silent) {
+        loading.value = false
+        error.value = t('errors.missingProjectId')
+      }
+
+      return
+    }
+
+    const requestId = ++statsRequestId
+    /*
+    if (!silent) {
+      loading.value = true
+      error.value = null
+    }*/
+   let uiRequestId: number
+   if (silent) {
+      uiRequestId = ++refreshingRequestId
+      refreshing.value = true
+    } else {
+      uiRequestId = ++loadingRequestId
+      loading.value = true
+      error.value = null
+    }
+
+    try {
+      const [statsResponse, summaryResponse] =
+        await Promise.all([
+          getProjectStats(id),
+          getProjectSummary(id),
+        ])
+
+      if (requestId !== statsRequestId) {
+        return
+      }
+
+      const statsData = statsResponse.data
+      const summaryProject =
+        summaryResponse.data.project
+
+      stats.value = {
+        ...statsData,
+        project: {
+          ...statsData.project,
+          startDate: summaryProject.startDate,
+          lastWorkDate: summaryProject.lastWorkDate,
+          endDate: summaryProject.endDate,
+          durationDays: summaryProject.durationDays,
+          isCompleted: summaryProject.isCompleted,
+        },
+      }
+
+      // Не перезаписуємо поле, яке зараз редагується.
+      if (editMode.value !== 'area') {
+        area.value =
+          statsData.project.areaM2 ?? null
+      }
+
+      if (editMode.value !== 'price') {
+        price.value =
+          statsData.project.pricePerM2 ?? null
+      }
+
+      if (editMode.value !== 'extraPrice') {
+        extraPrice.value =
+          statsData.project.pricePerExtraH ?? null
+      }
+
+      if (silent) {
+        error.value = null
+      }
+    } catch (err: unknown) {
+      if (requestId !== statsRequestId) {
+        return
+      }
+
+      if (!silent) {
+        const status = (
+          err as {
+            response?: {
+              status?: number
+            }
+          }
+        )?.response?.status
+
+        error.value =
+          status === 403
+            ? t('errors.accessDenied')
+            : t('errors.loadStats')
+      } else {
+        console.error(
+          '[ProjectInfo] Background stats refresh failed:',
+          err,
+        )
+      }
+    } finally {
+      /*if (requestId === statsRequestId && !silent) {
+        loading.value = false
+      }
+    }*/
+    if (silent) {
+        if (uiRequestId === refreshingRequestId) {
+          refreshing.value = false
+        }
+      } else {
+        if (uiRequestId === loadingRequestId) {
+          loading.value = false
+        }
+      }
+    }
+  }  
 
   async function saveArea(): Promise<void> {
     await projectStore.updateProject(
@@ -195,6 +323,43 @@ export function useProjectInfo(
       loadingDetails.value = false
     }
   }
+
+  async function refreshOnResume(): Promise<void> {
+    if (!projectId.value) {
+      return
+    }
+
+    const tasks: Promise<unknown>[] = [
+      loadStats({ silent: true }),
+    ]
+
+    // Оновлюємо деталі лише якщо вони зараз відкриті.
+    if (
+      isAdmin.value &&
+      showDetails.value !== null
+    ) {
+      tasks.push(loadProjectDetails())
+    }
+
+    // Якщо розгорнуто конкретного працівника,
+    // оновлюємо його записи.
+    if (
+      isAdmin.value &&
+      expandedUserId.value
+    ) {
+      tasks.push(
+        statsStore.loadProjectUserEntries(
+          projectId.value,
+          expandedUserId.value,
+        ),
+      )
+    }
+
+    await Promise.all(tasks)
+  }
+
+  useAppResume(refreshOnResume)
+
 
   async function toggleSummary(
     type: 'work' | 'extra' | 'total',
@@ -400,5 +565,7 @@ export function useProjectInfo(
     detailBadge,
 
     resetForProject,
+    refreshOnResume,
+    refreshing,
   }
 }

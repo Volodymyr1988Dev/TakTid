@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { useProjectStore } from '../../stores/project.store';
+//import { useProjectStore } from '../../stores/project.store';
 import type { Project } from '../../types/Project.dto'
 import { useI18n } from 'vue-i18n'
 
@@ -17,7 +17,7 @@ const emit = defineEmits<{
 }>()
 
 const openMenu = ref(false)
-const projectStore = useProjectStore()
+//const projectStore = useProjectStore()
 function toggleMenu(e: MouseEvent) {
   e.stopPropagation()
   openMenu.value = !openMenu.value
@@ -26,7 +26,7 @@ function toggleMenu(e: MouseEvent) {
 async function confirmDelete(e: MouseEvent) {
   e.stopPropagation()
   if (!confirm(t('project.confirmDelete'))) return
-  await projectStore.removeProject(props.project.id)
+  //await projectStore.removeProject(props.project.id)
   emit('deleted', props.project.id)
 }
 </script>

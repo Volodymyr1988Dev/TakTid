@@ -11,6 +11,7 @@ import { useProjectReceiptStore } from '../../../stores/projectReceipts'
 
 import type { ProjectImage } from '../../../types/ProjectImage.type'
 import type { ProjectReceipt } from '../../../types/projectReceipts.type'
+//import { useAppResume } from '../useAppResume'
 
 export function useProjectMedia(
   projectId: Ref<string>,
@@ -28,6 +29,7 @@ export function useProjectMedia(
     ref<Set<string>>(new Set())
 
   const page = ref(1)
+  const loadedPages = ref(0)
 
   const limit = 20
 
@@ -35,6 +37,8 @@ export function useProjectMedia(
 
   const sentinel =
     ref<HTMLElement | null>(null)
+
+  const refreshingMedia = ref(false)
 
   const receiptsLoaded =
     ref(false)
@@ -49,6 +53,7 @@ export function useProjectMedia(
     IntersectionObserver | null = null
 
   let mediaRequestId = 0
+  let receiptsLoadPromise: Promise<void> | null = null
 
   function onLoad(id: string): void {
     loaded.value.add(id)
@@ -62,6 +67,7 @@ export function useProjectMedia(
   async function loadImages(): Promise<void> {
     if (
       loadingImages.value ||
+      refreshingMedia.value ||
       !hasMore.value ||
       imageStore.loading
     ) {
@@ -83,13 +89,20 @@ export function useProjectMedia(
           currentPage,
           limit,
         )
+      
 
       if (
         requestId !== mediaRequestId
       ) {
         return
       }
-
+      if (!result) {
+        return
+      }
+      loadedPages.value = Math.max(
+        loadedPages.value,
+        currentPage,
+      )
       if (
         result.page >=
         result.lastPage
@@ -99,6 +112,12 @@ export function useProjectMedia(
         page.value =
           currentPage + 1
       }
+    }
+    catch (error) {
+      console.error(
+        'Failed to load project images:',
+        error,
+      )
     } finally {
       if (
         requestId === mediaRequestId
@@ -107,6 +126,91 @@ export function useProjectMedia(
       }
     }
   }
+
+
+async function refreshImages(): Promise<void> {
+    if (
+      !showImages.value ||
+      refreshingMedia.value ||
+      loadingImages.value ||
+      imageStore.loading
+    ) {
+      return
+    }
+    /*
+    const loadedPages = imageStore.images.length
+      ? Math.max(
+          1,
+          Math.ceil(imageStore.images.length / limit),
+        )
+      : 0
+
+    if (!loadedPages) {
+      return
+    }*/
+    const pagesToRefresh = loadedPages.value
+
+    if (!pagesToRefresh) {
+      return
+    }
+    const requestId = mediaRequestId
+    const currentProjectId = projectId.value
+
+    refreshingMedia.value = true
+
+    try {
+      //let lastPage = 1
+      let lastPage = 0
+      let lastPageFromServer = 1
+
+      for (
+        let currentPage = 1;
+        currentPage <= pagesToRefresh; //loadedPages;
+        currentPage++
+      ) {
+        const result = await imageStore.loadPaginated(
+          //projectId.value,
+          currentProjectId,
+          currentPage,
+          limit,
+        )
+        if (requestId !== mediaRequestId ||
+        currentProjectId !== projectId.value) {
+          return
+        }
+        if (!result) {
+          return
+        }
+        lastPage = currentPage
+        lastPageFromServer = result.lastPage
+
+        if (currentPage >= result.lastPage) {
+          break
+        }
+      }
+      if (requestId !== mediaRequestId ||
+      currentProjectId !== projectId.value) {
+        return
+      }
+      loadedPages.value = lastPage
+      page.value = lastPage + 1
+      hasMore.value = lastPage < lastPageFromServer
+
+      await nextTick()
+
+      if (showImages.value) {
+        observeSentinel()
+      }
+    } catch (error) {
+      console.error(
+        'Failed to refresh project images:',
+        error,
+      )
+    } finally {
+      refreshingMedia.value = false
+    }
+  }
+
 
   function observeSentinel(): void {
     disconnectObserver()
@@ -146,9 +250,12 @@ export function useProjectMedia(
     page.value = 1
     hasMore.value = true
 
-    imageStore.images = []
+    //imageStore.images = []
+    imageStore.clear()
 
     loaded.value = new Set()
+
+    loadedPages.value = 0
 
     await loadImages()
 
@@ -162,17 +269,26 @@ export function useProjectMedia(
   }
 
   async function loadReceipts(): Promise<void> {
+    if (receiptsLoaded.value) {
+      return
+    }
+    if (receiptsLoadPromise) {
+      await receiptsLoadPromise
+      return
+    }
+    /*
     if (
       receiptsLoaded.value ||
       receiptStore.loading
     ) {
       return
     }
+    */
 
     const requestId =
       mediaRequestId
 
-    await receiptStore.loadPaginated(
+    /*await receiptStore.loadPaginated(
       projectId.value,
       1,
       100,
@@ -184,8 +300,80 @@ export function useProjectMedia(
       return
     }
 
-    receiptsLoaded.value = true
+    receiptsLoaded.value = true*/
+
+    const request = (async () => {
+      try {
+        await receiptStore.loadPaginated(
+          projectId.value,
+          1,
+          100,
+        )
+
+        if (requestId === mediaRequestId) {
+          receiptsLoaded.value = true
+        }
+      } catch (error) {
+        console.error(
+          'Failed to load project receipts:',
+          error,
+        )
+      }
+    })()
+
+    receiptsLoadPromise = request
+
+    try {
+      await request
+    } catch (error) {
+      console.error(
+        'Failed to load project receipts:',
+        error,
+      )
+    } finally {
+      if (receiptsLoadPromise === request) {
+        receiptsLoadPromise = null
+      }
+    }
   }
+
+
+async function refreshReceipts(): Promise<void> {
+    if (
+      !showReceipts.value ||
+      !receiptsLoaded.value ||
+      //receiptStore.loading
+      receiptsLoadPromise ||
+      receiptStore.loadingReceipts
+    ) {
+      return
+    }
+
+    try {
+      await receiptStore.loadPaginated(
+        projectId.value,
+        1,
+        100,
+      )
+      //receiptsLoaded.value = true
+    } catch (error) {
+      console.error(
+        'Failed to refresh project receipts:',
+        error,
+      )
+    }
+  }
+
+  async function refreshVisibleMedia(): Promise<void> {
+    if (!projectId.value) return
+    await Promise.all([
+      refreshImages(),
+      refreshReceipts(),
+      receiptStore.loadCount(projectId.value),
+    ])
+  }
+
+  //useAppResume(refreshVisibleMedia)
 
   async function toggleReceipts(): Promise<void> {
     showReceipts.value =
@@ -215,8 +403,10 @@ export function useProjectMedia(
 
     receiptsLoaded.value = false
 
-    imageStore.images = []
+    //imageStore.images = []
+    imageStore.clear()
     receiptStore.receipts = []
+    loadedPages.value = 0
 
     if (projectId.value) {
       await receiptStore.loadCount(
@@ -361,5 +551,8 @@ export function useProjectMedia(
     removeViewerItem,
 
     resetMedia,
+    refreshVisibleMedia,
+    refreshImages,
+    refreshReceipts,
   }
 }

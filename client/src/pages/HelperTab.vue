@@ -20,8 +20,8 @@ const mode = ref<'hooks' | 'spacing'>('hooks')
       </button>
     </div>
 
-    <HookCalculator v-if="mode === 'hooks'" />
-    <IdealSpacing v-else />
+    <IdealSpacing v-if="mode === 'spacing'" />
+    <HookCalculator v-else />
   </div>
 </template>
 
