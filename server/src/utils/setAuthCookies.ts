@@ -16,6 +16,13 @@ const refreshCookieMaxAge = safeMs(
     '30d',
 );
 
+const cookieOptions = {
+  httpOnly: true,
+  secure: isProduction,
+  sameSite: (isProduction ? 'none' : 'lax') as 'none' | 'lax',
+  path: '/',
+};
+
 export function setAuthCookies(
   res: Response,
   tokens: { accessToken: string; refreshToken?: string },

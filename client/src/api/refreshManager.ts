@@ -13,7 +13,8 @@ export interface RefreshResponse {
 }
 
 const refreshClient = axios.create({
-  baseURL: '/api',
+  //baseURL: '/api',
+  baseURL: import.meta.env.VITE_API_URL,
   withCredentials: true,
 });
 

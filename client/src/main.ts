@@ -2,7 +2,7 @@ import { createApp } from 'vue'
 import { createPinia } from 'pinia';
 import router from './router';
 import App from './App.vue'
-//import { useAuthStore } from './stores/auth.store'; 
+import { useAuthStore } from './stores/auth.store'; 
 import dayjs from 'dayjs'
 import weekOfYear from 'dayjs/plugin/weekOfYear'
 import isoWeek from 'dayjs/plugin/isoWeek'
@@ -31,7 +31,6 @@ const app = createApp(App);
 const pinia = createPinia();
 
 app.use(pinia);
-app.use(router);
 //await setLanguage(i18n.global.locale.value)
 
 app.use(i18n)
@@ -45,7 +44,13 @@ app.use(PrimeVue, {
             darkModeSelector: false
         }
     }
-})/*
+})
+const auth = useAuthStore();
+
+await auth.initAuth();
+
+app.use(router);
+/*
 let hiddenAt: number | null = null
 
 document.addEventListener('visibilitychange', async () => {
