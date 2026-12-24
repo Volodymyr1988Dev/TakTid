@@ -384,7 +384,7 @@ export function useImageViewer() {
 
     resetTransform()
   }
-
+  /*
   function replaceViewerItems(
     items: ViewerItem[],
     preferredItemId?: string,
@@ -424,6 +424,40 @@ export function useImageViewer() {
       viewerIndex.value < 0
     ) {
       viewerIndex.value = 0
+    }
+  }*/
+ function replaceViewerItems(
+    items: ViewerItem[],
+    preferredItemId?: string,
+  ): void {
+     if (!items.length) {
+      viewerItems.value = []
+      viewerIndex.value = 0
+      closeViewer()
+      return
+    }
+    const previousItemId = currentViewerItem.value?.id
+
+    let nextIndex = -1
+
+    if (preferredItemId) {
+      nextIndex = items.findIndex(
+        item => item.id === preferredItemId,
+      )
+    }
+
+    if (nextIndex < 0) {
+      nextIndex = Math.min(
+        Math.max(viewerIndex.value, 0),
+        items.length - 1,
+      )
+    }
+
+    viewerItems.value = [...items]
+    viewerIndex.value = nextIndex
+
+    if (currentViewerItem.value?.id !== previousItemId) {
+      resetTransform()
     }
   }
 

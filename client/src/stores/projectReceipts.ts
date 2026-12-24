@@ -15,18 +15,64 @@ export const useProjectReceiptStore = defineStore(
   'projectReceipts',
   () => {
     const receipts = ref<ProjectReceipt[]>([])
-    const loading = ref(false)
+    //const loading = ref(false)
     const count = ref(0)
+    const loadingReceipts = ref(false)
+    const loadingCount = ref(false)
+    const loading = loadingReceipts
+    let activeReceiptRequests = 0
 
-    async function loadCount(projectId:string){
+    let countRequestId = 0
 
-        const {data} = await getProjectReceiptsCount(projectId)
+    async function loadCount(projectId:string): Promise<void>{
 
-        count.value=data.count
+        //const {data} = await getProjectReceiptsCount(projectId)
+
+        //count.value=data.count
+        if (!projectId) return
+
+      const requestId = ++countRequestId
+
+      loadingCount.value = true
+
+      try {
+        const { data } =
+          await getProjectReceiptsCount(projectId)
+
+        // Старий запит не повинен перезаписувати новіший.
+        if (requestId !== countRequestId) return
+
+        count.value = data.count
+      } catch (error) {
+        console.error(
+          'Failed to load project receipts count:',
+          error,
+        )
+      } finally {
+        if (requestId === countRequestId) {
+          loadingCount.value = false
+        }
+      }
     }
 
-    async function load(projectId: string) {
-      loading.value = true
+    function beginReceiptRequest() {
+      activeReceiptRequests++
+      loadingReceipts.value = true
+    }
+
+    function endReceiptRequest() {
+      activeReceiptRequests = Math.max(
+        0,
+        activeReceiptRequests - 1,
+      )
+
+      loadingReceipts.value =
+        activeReceiptRequests > 0
+    }
+
+    async function load(projectId: string): Promise<void>  {
+      //loading.value = true
+      beginReceiptRequest()
 
       try {
         const { data } =
@@ -34,7 +80,8 @@ export const useProjectReceiptStore = defineStore(
 
         receipts.value = data
       } finally {
-        loading.value = false
+        //loading.value = false
+        endReceiptRequest()
       }
     }
 
@@ -43,7 +90,8 @@ export const useProjectReceiptStore = defineStore(
       page: number,
       limit: number,
     ) {
-      loading.value = true
+      //loading.value = true
+      beginReceiptRequest()
 
       try {
         const { data } =
@@ -61,7 +109,8 @@ export const useProjectReceiptStore = defineStore(
         count.value = data.total
         return data
       } finally {
-        loading.value = false
+        //loading.value = false
+        endReceiptRequest()
       }
     }
 
@@ -107,6 +156,8 @@ export const useProjectReceiptStore = defineStore(
       receipts,
       loading,
       load,
+      loadingReceipts,
+      loadingCount,
       loadPaginated,
       upload,
       remove,

@@ -10,6 +10,7 @@ import { TimeKind } from '../types/timeKind.enum'
 import { useProjectNavigationStore } from '../stores/projectNavigation.store'
 import { useProjectStore } from '../stores/project.store'
 import { useI18n } from 'vue-i18n'
+import { useAppResume } from '../components/composables/useAppResume'
 const { t } = useI18n()
 
 const auth = useAuthStore()
@@ -26,11 +27,16 @@ const props = defineProps<{
 const createModalOpen = ref(false)
 const projectStore = useProjectStore()
 const projectNav = useProjectNavigationStore()
-
 const projects = computed(() => projectStore.projects)
 onMounted(() => {
   projectStore.load()
 })
+
+useAppResume(async () => {
+  await projectStore.load(true)
+})
+
+
 const canCreateProject = computed(() =>
   auth.user?.isAdmin === true ||
   auth.user?.CanCreateProjects === true

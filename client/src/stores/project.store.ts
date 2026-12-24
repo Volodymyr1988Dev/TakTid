@@ -29,20 +29,39 @@ export const useProjectStore = defineStore('projects', () => {
   function clear() {
     selectedProject.value = null
   }
+  let reloadRequested = false
 
-  async function load(force = false) {
+  async function load(force = false): Promise<void> {
 
-    if (isLoading.value) return
+    if (isLoading.value) {
+      if (force) {
+        reloadRequested = true
+      }
+      return
+    }
     if (isLoaded.value && !force) return
     isLoading.value = true
     try {
-      projects.value = await getProjects()
+      const updatedProjects = await getProjects()
+      //projects.value = await getProjects()
+      projects.value = updatedProjects
       isLoaded.value = true
+      if (selectedProject.value) {
+        selectedProject.value =
+          updatedProjects.find(
+            project =>
+              project.id === selectedProject.value?.id,
+          ) ?? null
+      }
     } catch (e) {
       console.error('Failed to load projects', e)
     }
     finally {
       isLoading.value = false
+      if (reloadRequested) {
+        reloadRequested = false
+        await load(true)
+      }
     }
   }
 

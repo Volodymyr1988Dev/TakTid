@@ -25,6 +25,7 @@ import { useStatsStore } from '../stores/stats.store'
 import type { ProjectImage } from '../types/ProjectImage.type.ts'
 import type { ProjectReceipt } from '../types/projectReceipts.type.ts'
 import type { ViewerItem } from '../types/ViewerItem.ts'
+import { useAppResume } from '../components/composables/useAppResume'
 
 const props = defineProps<{
   projectId: string
@@ -103,7 +104,7 @@ const {
   removeViewerItem,
 
   onLoad,
-  //resetMedia,
+  refreshVisibleMedia,
 } = media
 
 const viewer = useImageViewer()
@@ -180,6 +181,51 @@ function getViewerItems(
     receiptToViewerItem,
   )
 }
+
+async function handleAppResume(): Promise<void> {
+  const currentProjectId = projectId.value
+  const wasViewerOpen = viewerOpen.value
+  const previousViewerType = viewerType.value
+  const previousItemId = currentViewerItem.value?.id
+
+  await refreshVisibleMedia()
+
+  // Проєкт міг змінитися під час оновлення.
+  if (currentProjectId !== projectId.value) {
+    return
+  }
+
+  // Не відкриваємо і не змінюємо переглядач,
+  // якщо він був закритий або його стан змінився.
+  if (
+    !wasViewerOpen ||
+    !viewerOpen.value ||
+    viewerType.value !== previousViewerType ||
+    currentViewerItem.value?.id !== previousItemId
+  ) {
+    return
+  }
+
+  const newItems = getViewerItems(previousViewerType)
+
+  if (!newItems.length) {
+    closeViewer()
+    return
+  }
+
+  const preferredItemId = newItems.some(
+    item => item.id === previousItemId,
+  )
+    ? previousItemId
+    : undefined
+
+  replaceViewerItems(
+    newItems,
+    preferredItemId,
+  )
+}
+
+useAppResume(handleAppResume)
 
 function findViewerEntity(
   item: ViewerItem,

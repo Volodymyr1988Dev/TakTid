@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, watch/*, onMounted, onBeforeUnmount*/ } from 'vue'
 import dayjs, { Dayjs } from 'dayjs'
 
 import WeekView from '../components/calendar/WeekView.vue'
@@ -25,6 +25,7 @@ import { useI18n } from 'vue-i18n'
 import { isCountedInTotal } from '../components/helpers/helpers'
 import { useTimePeriodLockStore } from '../stores/timePeriodLock.store'
 import type { CalendarMode, CalendarViewState, CalendarSnapshot } from '../types/Calendar.type'
+import { useAppResume } from '../components/composables/useAppResume.ts'
 
 defineProps<{
   isAdmin: boolean
@@ -378,7 +379,7 @@ async function loadEntries() {
     console.error('Failed to load calendar entries:', error)
   }
 }
-
+/*
 function handleAppResume() {
   if (!auth.isAuthenticated || !auth.isInitialized) return
 
@@ -391,6 +392,13 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   window.removeEventListener('app:resume', handleAppResume)
+})*/
+useAppResume(async () => {
+  if (!auth.isInitialized || !auth.isAuthenticated) {
+    return
+  }
+
+  await loadEntries()
 })
 
 const totals = computed<Totals>(() => {
