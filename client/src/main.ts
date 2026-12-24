@@ -45,7 +45,7 @@ app.use(PrimeVue, {
             darkModeSelector: false
         }
     }
-})
+})/*
 let hiddenAt: number | null = null
 
 document.addEventListener('visibilitychange', async () => {
@@ -60,19 +60,10 @@ document.addEventListener('visibilitychange', async () => {
   const hiddenDuration = Date.now() - hiddenAt
   hiddenAt = null
 
-  // Не робимо нічого після короткого перемикання вкладок
   if (hiddenDuration < 2 * 60 * 1000) return
 
   window.dispatchEvent(new Event('app:resume'))
-  // Перевіряємо/відновлюємо сесію
-  /*await auth.initAuth(true)
-
-  if (auth.isAuthenticated) {
-    window.dispatchEvent(new Event('app:resume'))
-  } else if (router.currentRoute.value.meta.requiresAuth) {
-    await router.replace('/login')
-  }*/
-})
+})*/
 /*
 document.addEventListener("visibilitychange", async () => {
   if (document.visibilityState === "visible") {

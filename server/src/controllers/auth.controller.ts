@@ -19,43 +19,8 @@ import type { AuthRequest } from '../types/index';
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
-  /*@Public()
-  @Post('refresh')
-  @ApiOperation({
-    summary: 'Refresh access token',
-  })
-  async refresh(
-    @Req() req: Request & { cookies?: { refresh_token?: string } },
-    @Res({ passthrough: true }) res: Response,
-  ) {
-    const cookies = req.cookies as {
-      refresh_token?: string;
-    };
-    const refreshToken = cookies?.refresh_token;
-    if (!refreshToken) {
-      throw new UnauthorizedException('No refresh token');
-    }
 
-    const refreshed =
-      await this.authService.refreshByRefreshToken(refreshToken);
-
-    if (!refreshed) {
-      clearAuthCookies(res);
-      throw new UnauthorizedException('Invalid refresh token');
-    }
-    //clearAuthCookies(res);
-    setAuthCookies(res, {
-      accessToken: refreshed.token,
-      refreshToken: refreshed.refreshToken,
-    });
-
-    return {
-      accessToken: refreshed.token,
-      user: refreshed.user,
-    };
-  }*/
-
-  @Public()
+@Public()
 @Post('refresh')
 @ApiOperation({
   summary: 'Refresh access token',
@@ -80,19 +45,18 @@ async refresh(
   }
 
   const refreshed =
-    await this.authService.refreshByRefreshToken(
-      refreshToken,
-    );
+    await this.authService.refreshByRefreshToken(refreshToken);
 
   if (!refreshed) {
-
     clearAuthCookies(res);
-
     throw new UnauthorizedException(
       'Invalid refresh token',
     );
   }
-
+  if (!refreshed.refreshToken) {
+    clearAuthCookies(res);
+    throw new UnauthorizedException('Refresh token missing');
+  }
   setAuthCookies(res, {
     accessToken: refreshed.token,
     refreshToken: refreshed.refreshToken,
@@ -156,6 +120,9 @@ async refresh(
   ) {
     const result = await this.authService.login(loginDto);
     clearAuthCookies(res);
+    if (!result.refreshToken) {
+      throw new UnauthorizedException('Refresh token missing');
+    }
     setAuthCookies(res, {
       accessToken: result.token,
       refreshToken: result.refreshToken,

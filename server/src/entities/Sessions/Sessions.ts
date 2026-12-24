@@ -21,13 +21,20 @@ export class Session {
   @ApiProperty({ example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...' })
   token!: string;
 
-  @Column({ nullable: true })
+  @Column({ type: 'varchar', nullable: true })
   @ApiProperty({ example: 'refresh-token-value', nullable: true })
-  refresh_token?: string;
+  refresh_token?: string | null;
+
+  @Column({ type: 'varchar', nullable: true })
+  previous_refresh_token!: string | null;
+
+  @Index()
+  @Column({ type: 'timestamp', nullable: true })
+  previous_refresh_token_valid_until!: Date | null;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
   @ApiProperty({
-    description: 'Користувач, якому належить сесія',
+    description: 'User associated with the session',
     type: () => User,
   })
   user!: User;

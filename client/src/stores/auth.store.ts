@@ -2,13 +2,14 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import type { User } from '../types/userInterface'
 import * as authApi from '../api/auth.api'
+import { refreshAuthSession } from '../api/refreshManager';
 
 export const useAuthStore = defineStore('auth', () => {
   const user = ref<User | null>(null)
   //const accessToken = ref<string | null>(null)
   const isLoading = ref(false)
   const isInitialized = ref(false)
-
+  let initAuthPromise: Promise<void> | null = null;
   const isAuthenticated = computed(() => !!user.value)
 
    function clearAuth() {
@@ -27,8 +28,8 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }  
 */
-  let initAuthPromise: Promise<void> | null = null
-
+  //let initAuthPromise: Promise<void> | null = null
+/*
 async function initAuth(force = false): Promise<void> {
   if (initAuthPromise) {
     return initAuthPromise
@@ -60,7 +61,38 @@ async function initAuth(force = false): Promise<void> {
   } finally {
     initAuthPromise = null
   }
-}
+}*/
+
+const initAuth = (force = false): Promise<void> => {
+  if (isInitialized.value && !force) {
+    return Promise.resolve();
+  }
+
+  if (initAuthPromise) {
+    return initAuthPromise;
+  }
+
+  initAuthPromise = (async () => {
+    isLoading.value = true;
+
+    try {
+      const data = await refreshAuthSession();
+
+      user.value = data.user;
+    } catch (error) {
+      console.error('Auth initialization failed:', error);
+      user.value = null;
+    } finally {
+      isInitialized.value = true;
+      isLoading.value = false;
+    }
+  })().finally(() => {
+    initAuthPromise = null;
+  });
+
+  return initAuthPromise;
+};
+
   /*
   async function initAuth(force = false) {
     if (isInitialized.value && !force) {
