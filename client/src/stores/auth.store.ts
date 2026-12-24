@@ -3,6 +3,7 @@ import { ref, computed } from 'vue'
 import type { User } from '../types/userInterface'
 import * as authApi from '../api/auth.api'
 import { refreshAuthSession } from '../api/refreshManager';
+import axios from 'axios';
 
 export const useAuthStore = defineStore('auth', () => {
   const user = ref<User | null>(null)
@@ -77,11 +78,23 @@ const initAuth = (force = false): Promise<void> => {
 
     try {
       const data = await refreshAuthSession();
-
-      user.value = data.user;
+      if (data?.user) {
+        user.value = data.user;
+      } else {
+        clearAuth();
+      }
     } catch (error) {
       console.error('Auth initialization failed:', error);
-      user.value = null;
+
+      const status = axios.isAxiosError(error)
+        ? error.response?.status
+        : undefined;
+
+      // Тільки підтверджена відмова авторизації
+      // означає, що користувач має увійти знову.
+      if (status === 401 || status === 403) {
+        clearAuth();
+      }
     } finally {
       isInitialized.value = true;
       isLoading.value = false;
