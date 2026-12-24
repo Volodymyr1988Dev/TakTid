@@ -21,42 +21,42 @@ export class AuthGuard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
-      context.getHandler(),
-      context.getClass(),
-    ]);
+    const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, 
+      [ context.getHandler(), context.getClass() ]
+    );
 
     if (isPublic) return true;
     const request = context.switchToHttp().getRequest<AuthRequest>();
 
-    const accessToken =
-      request.cookies?.access_token;
+    const accessToken = request.cookies?.access_token;
 
     if (!accessToken) {
-      throw new UnauthorizedException(
-        'No access token provided',
-      );
+      throw new UnauthorizedException( 'No access token provided' );
     }
-    
+    /*
     const coockie = request.cookies as {
       access_token?: string;
     };
     const token = coockie?.access_token;
     if (!token) {
       throw new UnauthorizedException('No token provided');
-    }
+    }*/
     try {
-      this.jwtService.verify<{
+      const payload = this.jwtService.verify<{
         userId: string;
         email: string;
-      }>(token, {
-        secret: process.env.SECRET,
-      });
+      }>(accessToken,   //token, 
+        { secret: process.env.SECRET }
+      );
 
-      const session = await this.sessionService.findByToken(token);
+      const session = await this.sessionService.findByToken(/*token*/accessToken);
 
       if (!session) {
         throw new UnauthorizedException('Session not found');
+      }
+
+      if (session.user.id !== payload.userId) {
+        throw new UnauthorizedException('Invalid session user');
       }
 
       if (session.user.deletedAt) {
@@ -81,8 +81,6 @@ export class AuthGuard implements CanActivate {
         await this.sessionService.save(session);
       }
 
-      //session.lastActivityAt = new Date();
-      //await this.sessionService.save(session);
       request.user = this.sessionService.toAuthUser(session.user);
 
       return true;
