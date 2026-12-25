@@ -360,5 +360,10 @@ export default {
     deleteError: 'Nie udało się usunąć komentarza',
     close: 'Zamknij',
   },
+  suggestions: {
+    title: 'Sugerowane',
+    noSuggestions: 'Brak dostępnych sugestii',
+    createSuggestions: 'Proszę utworzyć sugestie, wybierając projekt lub powód nieobecności.',
+  }
 
 }

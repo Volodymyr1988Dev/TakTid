@@ -359,5 +359,10 @@ photos: {
     deleteError: "Failed to delete comment",
     close: "Close",
   },
+  suggestions: {
+    title: 'Suggestions',
+    noSuggestions: 'No suggestions available',
+    createSuggestions: 'Please create suggestions by choosing project or absence reason.',
+  }
 
 }

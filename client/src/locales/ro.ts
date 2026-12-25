@@ -361,5 +361,10 @@ export default {
     deleteError: 'Ștergerea comentariului a eșuat',
     close: 'Închide',
   },
+  suggestions: {
+    title: 'Sugerowane',
+    noSuggestions: 'Brak dostępnych sugestii',
+    createSuggestions: 'Proszę utworzyć sugestie, wybierając projekt lub powód nieobecności.',
+  }
 
 }

@@ -359,5 +359,10 @@ export default {
     deleteError: 'Det gick inte att ta bort kommentar',
     close: 'Stäng',
   },
+  suggestions: {
+    title: 'Förslag',
+    noSuggestions: 'Inga förslag tillgängliga',
+    createSuggestions: 'Vänligen skapa förslag genom att välja projekt eller frånvaroanledning.',
+  }
 
 }
