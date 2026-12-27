@@ -5,7 +5,7 @@ import IdealSpacing from '../components/IdealSpacing.vue'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
-const mode = ref<'hooks' | 'spacing'>('hooks')
+const mode = ref<'hooks' | 'spacing'>('spacing')
 </script>
 
 <template>
