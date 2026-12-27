@@ -147,7 +147,7 @@ function getRow(index: number) {
           <div
             class="sub"
             :class="result.lower.missing > 0 ? 'plus' : 'minus'"
-          >
+          > {{ t('calculator.needIdeal') }}:
             {{ result.lower.missing > 0 ? '+' : '' }}
             {{ result.lower.missing }} cm
           </div>
@@ -181,6 +181,7 @@ function getRow(index: number) {
             class="sub"
             :class="result.upper.missing > 0 ? 'plus' : 'minus'"
           >
+            {{ t('calculator.needIdeal') }}: 
             {{ result.upper.missing > 0 ? '+' : '' }}
             {{ result.upper.missing }} cm
           </div>
