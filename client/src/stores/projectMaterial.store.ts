@@ -10,21 +10,31 @@ import type {
 export const useProjectMaterialStore = defineStore('projectMaterial', () => {
   const materialList = ref<MaterialList | null>(null)
 
+let loadRequestId = 0
+
 async function load(
   projectId: string,
 ) : Promise<MaterialList | null> {
+    const requestId = ++loadRequestId
      materialList.value = null
 
       if (!projectId) {
         return null
       }
 
-      materialList.value =
-        await getMaterialList(projectId)
+      //materialList.value = await getMaterialList(projectId)
+      //return materialList.value
+      const result = await getMaterialList(projectId)
+      if (requestId !== loadRequestId) {
+        return null
+      }
 
-      return materialList.value
+      materialList.value = result
+
+      return result
 }
 function clear(): void {
+      loadRequestId++
       materialList.value = null
     }
 async function remove() {

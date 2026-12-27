@@ -33,6 +33,7 @@ import 'primeicons/primeicons.css'
 
 import html2canvas from 'html2canvas'
 import jsPDF from 'jspdf'
+import { useAppResume } from '../components/composables/useAppResume'
 
 const { t } = useI18n()
 
@@ -53,6 +54,7 @@ const saving = ref(false)
 
 const textareaRef = ref<HTMLTextAreaElement | null>(null)
 const autocompleteRef = ref<InstanceType<typeof AutoComplete> | null>(null)
+let projectLoadRequestId = 0
 
 function createEmptyItems(): MaterialItem[] {
   return MATERIAL_CATALOG.map(material => ({
@@ -151,6 +153,7 @@ async function setSelectedProject(
 async function loadProject(
   projectId: string,
 ) {
+  const requestId = ++projectLoadRequestId
   if (!projectId) {
     materialStore.clear()
 
@@ -178,9 +181,10 @@ async function loadProject(
 
   materialStore.clear()
   resetForm()
+  const list = await materialStore.load(projectId)
+  //await materialStore.load(projectId)
 
-  await materialStore.load(projectId)
-
+  /*
   if (materialStore.materialList) {
     fillFormFromList()
 
@@ -188,6 +192,20 @@ async function loadProject(
   } else {
     resetForm()
 
+    isEditing.value = true
+  }*/
+  if (
+    requestId !== projectLoadRequestId ||
+    materialForm.projectId !== projectId
+  ) {
+    return
+  }
+
+  if (list) {
+    fillFormFromList()
+    isEditing.value = false
+  } else {
+    resetForm()
     isEditing.value = true
   }
 
@@ -220,19 +238,18 @@ watch(
   },
 )
 
-function autoResize() {
-  nextTick(() => {
-    const textarea = textareaRef.value
+async function autoResize(): Promise<void> {
+  await nextTick()
 
-    if (!textarea) {
-      return
-    }
+  const textarea = textareaRef.value
 
-    textarea.style.height = 'auto'
+  if (!textarea) {
+    return
+  }
 
-    textarea.style.height =
-      `${textarea.scrollHeight}px`
-  })
+  textarea.style.height = 'auto'
+  textarea.style.height =
+    `${textarea.scrollHeight}px`
 }
 
 watch(
@@ -595,7 +612,7 @@ function showAllProjects() {
 }
 
 onMounted(async () => {
-  if (!projectStore.projects.length) {
+  /*if (!projectStore.projects.length) {
     await projectStore.load()
   }
 
@@ -614,7 +631,7 @@ onMounted(async () => {
     await loadProject(
       props.projectId,
     )
-  }
+  }*/
 
   await autoResize()
 })
@@ -659,6 +676,38 @@ function setProjectInputReadonly() {
     input.readOnly = true
   })
 }
+
+useAppResume(async () => {
+  const projectId = materialForm.projectId
+
+  if (
+    !projectId ||
+    isEditing.value ||
+    saving.value
+  ) {
+    return
+  }
+
+  const list = await materialStore.load(projectId)
+
+  if (
+    materialForm.projectId !== projectId ||
+    isEditing.value ||
+    saving.value
+  ) {
+    return
+  }
+
+  if (list) {
+    fillFormFromList()
+    isEditing.value = false
+  } else {
+    resetForm()
+    isEditing.value = true
+  }
+
+  await autoResize()
+})
 </script>
 
 <template>
@@ -827,6 +876,7 @@ function setProjectInputReadonly() {
     </div>
 
     <div
+      class="actions"
       :class="{
         'actions-view': !isEditing,
         'actions-editing': isEditing,
