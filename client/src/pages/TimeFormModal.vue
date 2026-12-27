@@ -393,7 +393,7 @@ const spinnerText = computed(() => {
 
       <textarea
         v-model="activeForm.comment.value"
-        placeholder="Comment"
+        placeholder="{{ t('common.comment') }}"
       />
       <p 
         v-if="absence?.error?.value" 
@@ -407,7 +407,7 @@ const spinnerText = computed(() => {
           v-if="isSaving"
           class="loading"
         >
-          {{ deleting ? 'Removing…' : 'Saving…' }}
+          {{ deleting ? t('common.deleting') : t('common.saving') }}
         </span>
 
         <button

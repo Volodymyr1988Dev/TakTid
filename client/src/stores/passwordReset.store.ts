@@ -8,8 +8,6 @@ import {
 } from '../api/passwordReset.api'
 import { i18n } from '../i18n'
 
-//import type { PasswordResetLanguage} from '../api/passwordReset.api'
-
 const { t } = i18n.global
 function getErrorMessage(error: unknown): string {
   if (!axios.isAxiosError(error)) return ''
@@ -44,7 +42,7 @@ export const usePasswordResetStore = defineStore(
       errorKey.value = ''
 
       try {
-        await requestPasswordReset({ email/*, language */})
+        await requestPasswordReset({ email })
         requestSent.value = true
         return true
       } catch {

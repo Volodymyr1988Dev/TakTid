@@ -15,10 +15,6 @@ const form = reactive({
   email: '',
   password: '',
 })
-/*
-function forgotPassword() {
-  router.push('/forgot-password')
-}*/
 
 async function login() {
   try {
@@ -53,7 +49,7 @@ async function login() {
       <button
         type="button"
         class="password-toggle"
-        :aria-label="showPassword ? 'Hide password' : 'Show password'"
+        :aria-label="showPassword ? t('auth.hidePassword') : t('auth.showPassword')"
         :aria-pressed="showPassword"
         @click="showPassword = !showPassword"
       >

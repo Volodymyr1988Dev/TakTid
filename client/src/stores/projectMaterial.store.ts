@@ -23,10 +23,6 @@ async function load(
         await getMaterialList(projectId)
 
       return materialList.value
-      /*
-      const list = await getMaterialList(projectId)
-      materialList.value = list
-      return list*/
 }
 function clear(): void {
       materialList.value = null

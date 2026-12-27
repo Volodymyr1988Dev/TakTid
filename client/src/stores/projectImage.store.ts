@@ -98,8 +98,6 @@ export const useProjectImageStore = defineStore('projectImages', () => {
   async function upload(projectId: string, files: File[]) {
     if (!projectId || files.length === 0) return
     const { data } = await uploadProjectImages(projectId, files)
-    //images.value.unshift(...data)
-    //images.value.unshift(...data.map(normalizeImage))
     if (activeProjectId === projectId) {
         images.value.unshift(...data.map(normalizeImage))
       }

@@ -11,6 +11,7 @@ export default {
     yes: 'Tak',
     no: 'Nie',
     save: 'Zapisz',
+    saving: 'Zapisywanie...',
     cancel: 'Anuluj',
     edit: 'Edytuj',
     deleteConfirm: 'Czy jesteś pewien?',
@@ -23,6 +24,8 @@ export default {
     material: 'Materiał',
     quantity: 'Ilość',
     unit: 'Jednostka',
+    deleting: 'Usuwanie...',
+    comment: 'Komentarz',
   },
   material: {
     note: 'Uwagi',
@@ -109,6 +112,8 @@ export default {
     resetLinkInvalid: 'Nieprawidłowy lub wygasły link do resetowania hasła. Proszę zażądać nowego linku.',
     resetFailed: 'Nie udało się zresetować hasła. Proszę spróbować ponownie później.',
     passwordResetSuccess: 'Twoje hasło zostało zresetowane pomyślnie. Możesz teraz zalogować się z wykorzystaniem nowego hasła.',
+    hidePassword: 'Ukryj hasło',
+    showPassword: 'Pokaż hasło',
   },
 
   stats: {
@@ -180,7 +185,7 @@ export default {
 
   hook: {
     //title: 'Kalkulator haków',
-    title: 'Kalkulator odstępów rynien',
+    title: 'Kalkulator rozmieszczenia haków rynnowych',
     length: 'Długość',
     fixedEdge: 'Stała krawędź',
     lengthPlaceholder: 'Wprowadź długość',
@@ -303,6 +308,10 @@ export default {
     registerAbsence: 'Zarejestruj nieobecność',
     editTime: 'Edytuj czas',
     registerTime: 'Zarejestruj czas',
+    user: 'Użytkownik',
+    deleteSuccess: 'usunięto pomyślnie',
+    salarySaved: 'Pensja zapisana pomyślnie',
+    invalidSalary: 'Nieprawidłowa pensja',
   },
   saved: {
     title: 'Zapisane',

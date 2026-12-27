@@ -5,7 +5,6 @@ import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth.store'
 import { useUserStore } from '../stores/user.store'
 import type { User } from '../types/userInterface'
-//import { useToastStore } from '../stores/toast.store'
 import { useToast } from '../components/composables/useToast'
 import { useI18n } from 'vue-i18n'
 
@@ -14,21 +13,15 @@ const auth = useAuthStore()
 const userStore = useUserStore()
 const router = useRouter()
 const toast = useToast()
-
-//const salary = ref<number | null>(null)
 const editingSalaryUserId = ref<string | null>(null)
-
 const salaryInputs = ref<Record<string, number>>({})
-
 const name = ref(auth.user?.name ?? '')
 const email = ref(auth.user?.email ?? '')
 const password = ref('')
 const confirmPassword = ref('')
-
 const showUsers = ref(false)
 const selectedUser = ref<User | null>(null)
 const isAdmin = computed(() => auth.user?.isAdmin === true)
-
 const deletingUserId = ref<string | null>(null)
 const restoringUserId = ref<string | null>(null)
 
@@ -112,7 +105,7 @@ async function deleteUser() {
     await userStore.deleteUser(user.id)
 
     toast.show(
-      `User ${user.name ?? 'No name'} (${user.email}) deleted successfully`
+      `${t('toast.user')} ${user.name ?? 'No name'} (${user.email}) ${t('toast.deleteSuccess')}`
     )
 
     selectedUser.value = null
@@ -137,7 +130,7 @@ async function restoreUser(user: User) {
     await userStore.restoreUser(user.id)
 
     toast.show(
-      `User ${user.name ?? 'No name'} (${user.email}) ${t('toast.restoreSuccess')}`
+      `${t('toast.user')} ${user.name ?? 'No name'} (${user.email}) ${t('toast.restoreSuccess')}`
     )
   } catch (e: unknown) {
     if (axios.isAxiosError(e)) {
@@ -155,7 +148,7 @@ async function saveSalary(userId: string) {
   const salary = salaryInputs.value[userId]
 
   if (!salary || salary <= 0) {
-    toast.error('Invalid salary')
+    toast.error(t('errors.invalidSalary'))
     return
   }
 
@@ -165,7 +158,7 @@ async function saveSalary(userId: string) {
       salary
     )
 
-    toast.show('Salary saved')
+    toast.show(t('toast.salarySaved'))
 
     delete salaryInputs.value[userId]
 
@@ -174,7 +167,7 @@ async function saveSalary(userId: string) {
     await userStore.fetchUsers()
 
   } catch (e) {
-    toast.error('Failed to save salary')
+    toast.error(t('errors.invalidSalary'))
   }
 }
 
@@ -327,7 +320,7 @@ async function saveSalary(userId: string) {
           :disabled="deletingUserId !== null"
           @click="deleteUser"
         >
-          {{ deletingUserId !== null ? 'Deleting...' : t('common.yes') }}
+          {{ deletingUserId !== null ? t('common.deleting') : t('common.yes') }}
         </button>
         <button 
           @click="selectedUser = null"

@@ -11,6 +11,7 @@ export default {
     yes: 'Так',
     no: 'Ні',
     save: 'Зберегти',
+    saving: 'Збереження...',
     cancel: 'Скасувати',
     edit: 'Редагувати',
     deleteConfirm: 'Ви впевнені?',
@@ -23,6 +24,8 @@ export default {
     material: 'Матеріал',
     quantity: 'Кількість',
     unit: 'Одиниця',
+    deleting: 'Видалення...',
+    comment: 'Коментар',
   },
   material: {
     note: 'Примітка',
@@ -108,6 +111,8 @@ export default {
     resetFailed: 'Не вдалося скинути пароль. Спробуйте ще раз пізніше.',
     passwordResetSuccess: 'Ваш пароль був успішно скинутий. Ви можете увійти з використанням нового пароля.',
     confirmNewPassword: 'Підтвердіть новий пароль',
+    hidePassword: 'Сховати пароль',
+    showPassword: 'Показати пароль',
   },
 
   stats: {
@@ -179,7 +184,7 @@ export default {
 
   hook: {
     //title: 'Калькулятор гаків',
-    title: 'Калькулятор ринвних інтервалів',
+    title: 'Калькулятор відстані дахових жолобів',
     length: 'Довжина',
     fixedEdge: 'Фіксований край',
     lengthPlaceholder: 'Введіть довжину',
@@ -301,6 +306,10 @@ export default {
     registerAbsence: 'Зареєструвати відсутність',
     editTime: 'Редагувати час',
     registerTime: 'Зареєструвати час',
+    user: 'Користувач',
+    deleteSuccess: 'успішно видалено',
+    salarySaved: 'Зарплата успішно збережена',
+    invalidSalary: 'Недійсна зарплата',
   },
   saved: {
     title: 'Збережені',

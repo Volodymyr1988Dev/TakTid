@@ -25,10 +25,6 @@ export const useProjectReceiptStore = defineStore(
     let countRequestId = 0
 
     async function loadCount(projectId:string): Promise<void>{
-
-        //const {data} = await getProjectReceiptsCount(projectId)
-
-        //count.value=data.count
         if (!projectId) return
 
       const requestId = ++countRequestId
@@ -128,14 +124,6 @@ export const useProjectReceiptStore = defineStore(
 
       receipts.value.unshift(...data)
     }
-
-    /*
-    async function getCount(projectId: string) {
-      const { data } = await getProjectReceiptsCount(
-        projectId,
-      )
-      return data.count
-    }*/
 
     async function remove(
       receiptId: string,

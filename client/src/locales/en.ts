@@ -12,6 +12,7 @@ export default {
     yes: 'Yes',
     no: 'No',
     save: 'Save',
+    saving: 'Saving...',
     cancel: 'Cancel',
     edit: 'Edit',
     deleteConfirm: 'Are you sure?',
@@ -24,6 +25,8 @@ export default {
     material: 'Material',
     quantity: 'Quantity',
     unit: 'Unit',
+    deleting: 'Deleting...',
+    comment: 'Comment',
   },
     material: {
     note: 'Note',
@@ -112,6 +115,8 @@ export default {
     resetPasswordError: 'Failed to reset password. Please check the token and try again.',
     confirmPassword: 'Confirm new password',
     confirmNewPassword: 'Confirm new password',
+    hidePassword: 'Hide password',
+    showPassword: 'Show password',
   },
 
   stats: {
@@ -184,7 +189,7 @@ export default {
 
   hook: {
     //title: 'Hook Calculator',
-    title: 'Gutter spacing calculator',
+    title: 'Roof gutter spacing calculator',
     length: 'Length',
     fixedEdge: 'Fixed edge',
     lengthPlaceholder: 'Enter length',
@@ -298,10 +303,15 @@ export default {
     restoreSuccess: 'Restored successfully',
     success: 'Success',
     error: 'Error',
+    user: 'User',
+    deleteSuccess: 'deleted successfully',
     loadProjectStats: 'Failed to load project statistics.',
     registerAbsence: 'Register absence',
     editTime: 'Edit time',
     registerTime: 'Register time',
+    salarySaved: 'Salary saved successfully',
+    invalidSalary: 'Invalid salary',
+
   },
   saved: {
   title: 'Saved',

@@ -1,10 +1,9 @@
 
 <script setup lang="ts">
-import { /*computed,*/ onUnmounted, ref } from 'vue'
+import { onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import LanguageSwitcher from '../components/LanguageSwitcher.vue'
 import { usePasswordResetStore } from '../stores/passwordReset.store'
-//import type { PasswordResetLanguage } from '../api/passwordReset.api'
 
 const { t } = useI18n()
 const resetStore = usePasswordResetStore()
@@ -16,7 +15,6 @@ async function submit() {
 
   await resetStore.requestReset(
     normalizedEmail,
-   // language.value,
   )
 }
 
