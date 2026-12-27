@@ -30,9 +30,10 @@ export const useProjectStore = defineStore('projects', () => {
     selectedProject.value = null
   }
   let reloadRequested = false
+  let loadPromise: Promise<void> | null = null
 
   async function load(force = false): Promise<void> {
-
+    /*
     if (isLoading.value) {
       if (force) {
         reloadRequested = true
@@ -53,15 +54,71 @@ export const useProjectStore = defineStore('projects', () => {
               project.id === selectedProject.value?.id,
           ) ?? null
       }
+    }*/
+   if (loadPromise) {
+    if (force) {
+      reloadRequested = true
+    }
+
+    await loadPromise
+
+    if (reloadRequested) {
+      reloadRequested = false
+      await load(true)
+    }
+
+    return
+  }
+
+  if (isLoaded.value && !force) return
+
+  isLoading.value = true
+
+  const currentPromise = (async () => {
+    try {
+      const updatedProjects = await getProjects()
+
+      projects.value = updatedProjects
+      isLoaded.value = true
+
+      if (selectedProject.value) {
+        selectedProject.value =
+          updatedProjects.find(
+            project =>
+              project.id === selectedProject.value?.id,
+          ) ?? null
+      }
     } catch (e) {
+      console.error('Failed to load projects', e)
+    } finally {
+      isLoading.value = false
+    }
+  })()
+
+  loadPromise = currentPromise
+
+  try {
+    await currentPromise
+  }
+      catch (e) {
       console.error('Failed to load projects', e)
     }
     finally {
+      /*
       isLoading.value = false
       if (reloadRequested) {
         reloadRequested = false
         await load(true)
       }
+    }*/
+   if (loadPromise === currentPromise) {
+        loadPromise = null
+      }
+    }
+
+    if (reloadRequested) {
+      reloadRequested = false
+      await load(true)
     }
   }
 
