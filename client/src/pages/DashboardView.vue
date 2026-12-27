@@ -30,7 +30,7 @@ const bottomTab = ref<'time' | 'projects' | 'list' | 'helpers' | 'stats' | 'save
     v-if="!auth.isInitialized" 
     class="page"
   >
-    {{ t('common.loading') }}...
+    {{ t('common.loading') }}
   </div>
   <div v-else class="page">
     <!--v-if="bottomTab === 'time'"  v-if="auth.isAuthenticated && bottomTab === 'time'"-->
