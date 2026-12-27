@@ -31,13 +31,9 @@ defineProps<{
   isAdmin: boolean
 }>()
 const { t } = useI18n()
-//type ViewState = 'calendar' | 'tabs' |'dayEntries' | 'modal'
-//const view = ref<ViewState>('calendar')
 const view = ref<CalendarViewState>('calendar')
 
 const navigating = ref(false)
-//const mode = ref<'week' | 'month'>('week')
-//const current = ref(dayjs())
 
 const entries = ref<DayEntry[]>([])
 const selectedDayEntries = ref<DayEntry[]>([])
@@ -48,16 +44,6 @@ const editEntry = ref<DayEntry | null>(null)
 const auth = useAuthStore()
 const projectStore = useProjectStore()
 const lockStore = useTimePeriodLockStore()
-//const isAdmin = computed(() => auth.user?.isAdmin === true)
-
-/*type CalendarMode = 'week' | 'month'
-
-interface CalendarSnapshot {
-  mode: CalendarMode
-  currentDate: string
-}*/
-
-//const calendarStorageKey = `taktid-calendar-snapshot-${auth.user?.id ?? 'default'}`
 const calendarStorageKey = auth.user?.id
   ? `taktid-calendar-snapshot-${auth.user.id}`
   : null
@@ -333,18 +319,6 @@ async function loadEntries() {
     mode.value === 'week'
       ? current.value.clone().endOf('isoWeek')
       : current.value.clone().endOf('month')
-  /*
-  await projectStore.load()
-  const [timeEntries, assignments] = await Promise.all([
-    getTimeEntries(from.format('YYYY-MM-DD'), to.format('YYYY-MM-DD')),
-    getProjectAssignments(from.format('YYYY-MM-DD'), to.format('YYYY-MM-DD'))
-      .catch(() => []),
-      loadVisibleLockStatuses(from, to),
-  ])
-  
-  if (id !== loadCounter) return
-
-  entries.value = mapToDayEntries(timeEntries, assignments)*/
 
   try {
     await projectStore.load()
@@ -379,20 +353,7 @@ async function loadEntries() {
     console.error('Failed to load calendar entries:', error)
   }
 }
-/*
-function handleAppResume() {
-  if (!auth.isAuthenticated || !auth.isInitialized) return
 
-  void loadEntries()
-}
-
-onMounted(() => {
-  window.addEventListener('app:resume', handleAppResume)
-})
-
-onBeforeUnmount(() => {
-  window.removeEventListener('app:resume', handleAppResume)
-})*/
 useAppResume(async () => {
   if (!auth.isInitialized || !auth.isAuthenticated) {
     return
@@ -434,10 +395,7 @@ watch(
     await loadEntries()
   },
   { immediate: true }
-)/*
-function isWork(e: DayEntry) {
-   return e.type === TimeKind.WORK || e.type === TimeKind.EXTRA
-}*/
+)
 
 function isPaidWork(e: DayEntry) {
   return e.type === TimeKind.EXTRA || e.type === TimeKind.WORK ||
@@ -474,7 +432,6 @@ const weekTotal = computed(() => {
   const start = current.value.startOf('isoWeek')
 
   return entries.value
-    //.filter(isWork)
     .filter(isCountedInTotal)
     .filter(e =>
       dayjs(e.date).isSame(start, 'week')

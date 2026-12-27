@@ -21,7 +21,6 @@ const { value: name, errorMessage: nameError } = useField<string>('name')
 
 const onSubmit = handleSubmit(async (values) => {
   try {
-    //await api.post('/auth/register', values)
      const { data } = await api.post(
       '/auth/register',
       values,
@@ -65,7 +64,7 @@ const onSubmit = handleSubmit(async (values) => {
       <button
         type="button"
         class="password-toggle"
-        :aria-label="showPassword ? 'Hide password' : 'Show password'"
+        :aria-label="showPassword ? t('auth.hidePassword') : t('auth.showPassword')"
         :aria-pressed="showPassword"
         @click="showPassword = !showPassword"
       >

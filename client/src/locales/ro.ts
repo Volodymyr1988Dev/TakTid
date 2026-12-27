@@ -23,6 +23,9 @@ export default {
     material: 'Material',
     quantity: 'Cantitate',
     unit: 'Unitate',
+    deleting: 'Se șterge...',
+    saving: 'Se salvează...',
+    comment: 'Comentariu',
   },
   material: {
     note: 'Notă',
@@ -109,6 +112,8 @@ export default {
     resetLinkInvalid: 'Linkul de resetare este invalid sau expirat. Te rugăm să soliciti un nou link.',
     resetFailed: 'Resetarea parolei a eșuat. Te rugăm să încerci din nou mai târziu.',
     passwordResetSuccess: 'Parola ta a fost resetată cu succes. Te poți autentifica acum cu noua parolă.',
+    hidePassword: 'Ascunde parola',
+    showPassword: 'Arată parola',
 
   },
 
@@ -181,7 +186,7 @@ export default {
 
   hook: {
     //title: 'Calculator cârlige',
-    title: 'Calculator spațiere jgheaburi',
+    title: 'Calculator de spațiere a jgheaburilor',
     length: 'Lungime',
     fixedEdge: 'Margine fixă',
     lengthPlaceholder: 'Introdu lungimea',
@@ -304,6 +309,10 @@ export default {
     registerAbsence: 'Înregistrează absența',
     editTime: 'Editează timpul',
     registerTime: 'Înregistrează timpul',
+    user: 'Utilizator',
+    deleteSuccess: 'șters cu succes',
+    salarySaved: 'Salariu salvat cu succes',
+    invalidSalary: 'Salariu invalid'
   },
   saved: {
     title: 'Salvate',

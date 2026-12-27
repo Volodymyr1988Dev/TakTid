@@ -464,39 +464,6 @@ onBeforeUnmount(() => {
               loading="lazy"
             />
           </button>
-          <!--
-          <div class="image-actions">
-            <button
-              type="button"
-              class="image-action like-action"
-              :class="{ selected: image.isLiked }"
-              :disabled="isInteractionBusy(image.id, 'like')"
-              :aria-label="image.isLiked ? t('photos.removeLike') : t('photos.addLike')"
-              @click="handleLike(image)"
-            >
-              {{ image.isLiked ? '♥' : '♡' }}
-            </button>
-
-            <button
-              type="button"
-              class="image-action bookmark-action"
-              :class="{ selected: image.isBookmarked }"
-              :disabled="isInteractionBusy(image.id, 'bookmark')"
-              :aria-label="image.isBookmarked ? t('photos.removeBookmark') : t('photos.addBookmark')"
-              @click="handleBookmark(image)"
-            >
-              <svg
-                class="bookmark-icon"
-                :class="{ selected: image.isBookmarked }"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-                >
-                <path
-                    d="M7 3.75h10a1.75 1.75 0 0 1 1.75 1.75v15L12 16l-6.75 4.5v-15A1.75 1.75 0 0 1 7 3.75Z"
-                />
-                </svg>
-            </button>
-          -->
           <div class="image-actions">
             <!-- У списку вподобаних показуємо тільки серце -->
             <button
@@ -577,37 +544,6 @@ onBeforeUnmount(() => {
         <div class="viewer-counter">
         {{ viewerIndex + 1 }} / {{ viewerItems.length }}
         </div>
-        <!--
-        <button
-          v-if="currentImage?.isLiked !== undefined"
-          type="button"
-          class="viewer-action viewer-like"
-          :class="{ selected: currentImage.isLiked }"
-          :disabled="isInteractionBusy(currentImage.id, 'like')"
-          @click="handleViewerLike"
-        >
-          {{ currentImage.isLiked ? '♥' : '♡' }}
-        </button>
-
-        <button
-          v-if="currentImage?.isBookmarked !== undefined"
-          type="button"
-          class="viewer-action viewer-bookmark"
-          :class="{ selected: currentImage.isBookmarked }"
-          :disabled="isInteractionBusy(currentImage.id, 'bookmark')"
-          @click="handleViewerBookmark"
-        > <svg
-                class="bookmark-icon"
-                :class="{ selected: currentImage.isBookmarked }"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-            >
-                <path
-                d="M7 3.75h10a1.75 1.75 0 0 1 1.75 1.75v15L12 16l-6.75 4.5v-15A1.75 1.75 0 0 1 7 3.75Z"
-                />
-            </svg>
-        </button>
-        -->
 
         <button
           v-if="currentImage && mode === 'likes'"
@@ -672,14 +608,6 @@ onBeforeUnmount(() => {
         >
           <span class="comments-bar-icon">💬</span>
           <span class="comments-bar-text">{{ t('photos.comments') }}</span>
-          <!--
-          <span
-            v-if="(currentImage.commentsCount ?? 0) > 0"
-            class="comments-count"
-          >
-            {{ currentImage.commentsCount }}
-          </span>
-          -->
           <span class="comments-bar-count">
             {{ currentImage.commentsCount ?? 0 }}
           </span>

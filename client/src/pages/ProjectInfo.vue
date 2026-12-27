@@ -245,17 +245,7 @@ function findViewerEntity(
       receipt.id === item.id,
   )
 }
-/*
-const showTasks = computed({
-  get: () => projectInfo.showTasks.value,
-  set: value => {
-    projectInfo.showTasks.value = value
-  },
-})
-*/
-/*
- * Open image in fullscreen viewer.
- */
+
 function openImage(url: string): void {
   const index =
     imageStore.images.findIndex(
@@ -266,26 +256,13 @@ function openImage(url: string): void {
     return
   }
 
-  //const items = imageStore.images.map(imageToViewerItem,
-    /*image => ({
-      id: image.id,
-      url: image.url,
-      createdAt: image.createdAt,
-      type: 'image' as const,
-    }),*/
-  //)
-
   openViewer(
     'images',
-    //items,
     getViewerItems('images'),
     index,
   )
 }
 
-/*
- * Open receipt in fullscreen viewer.
- */
 async function openReceipt(
   index: number,
 ): Promise<void> {
@@ -300,16 +277,6 @@ async function openReceipt(
     Math.max(index, 0),
     receipts.length - 1,
   )
-
-  //const items =
-    //receipts.map(receiptToViewerItem,
-      /*receipt => ({
-        id: receipt.id,
-        url: receipt.url,
-        createdAt: receipt.createdAt,
-        type: 'receipt' as const,
-      }),*/
-    //)
 
   openViewer(
     'receipts',
@@ -382,9 +349,6 @@ async function deleteCurrentViewerItem(
 function onProjectChanged(): void {
   closeViewer()
   resetForProject()
-
-  //void resetMedia()
-  //resetMedia()
   showTasks.value = false
   sentinel.value = null
 }
@@ -429,7 +393,7 @@ watch(
 
     <AppLoader
       v-if="loading"
-      text="Loading project..."
+      text="{{ t('common.loading') }}..."
     />
 
     <div

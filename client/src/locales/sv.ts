@@ -23,6 +23,8 @@ export default {
     material: 'Матеріал',
     quantity: 'Кількість',
     unit: 'Одиниця',
+    deleting: 'Tar bort...',
+    comment: 'Kommentar',
   },
   material: {
     note: 'Anteckning',
@@ -109,6 +111,8 @@ export default {
     resetFailed: 'Återställning av lösenord misslyckades. Försök igen senare.',
     passwordResetSuccess: 'Ditt lösenord har återställts. Du kan nu logga in med det nya lösenordet.',
     confirmNewPassword: 'Bekräfta nytt lösenord',
+    hidePassword: 'Dölj lösenord',
+    showPassword: 'Visa lösenord',
   },
 
   stats: {
@@ -180,7 +184,7 @@ export default {
 
   hook: {
     //title: 'Krok-kalkylator',
-    title: 'Jgheabur-kalkylator',
+    title: 'Takrännans avståndskalkylator',
     length: 'Längd',
     fixedEdge: 'Fast kant',
     lengthPlaceholder: 'Ange längd',
@@ -302,6 +306,10 @@ export default {
     registerAbsence: 'Registrera frånvaro',
     editTime: 'Redigera tid',
     registerTime: 'Registrera tid',
+    user: 'Användare',
+    deleteSuccess: 'borttagen',
+    salarySaved: 'Lön sparad',
+    invalidSalary: 'Ogiltig lön',
   },
   saved: {
     title: 'Sparade',

@@ -11,15 +11,15 @@ const mode = ref<'hooks' | 'spacing'>('hooks')
 <template>
   <div class="wrap">
     <div class="tabs">
-      <button :class="{ active: mode === 'hooks' }" @click="mode = 'hooks'">
-        {{ t('hook.hooks') }}
-      </button>
-
       <button :class="{ active: mode === 'spacing' }" @click="mode = 'spacing'">
         {{ t('hook.spacing') }}
       </button>
-    </div>
 
+      <button :class="{ active: mode === 'hooks' }" @click="mode = 'hooks'">
+        {{ t('hook.hooks') }}
+      </button>
+      
+    </div>
     <IdealSpacing v-if="mode === 'spacing'" />
     <HookCalculator v-else />
   </div>

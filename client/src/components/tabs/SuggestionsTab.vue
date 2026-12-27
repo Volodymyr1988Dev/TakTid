@@ -22,7 +22,6 @@ const uniqueSuggestions = computed<TimeSuggestion[]>(() => {
   const reversed = [...suggestionsStore.items].reverse()
 
   for (const s of reversed) {
-    //const key = isWorkSuggestion(s) ? s.projectId : s.type
     const key = isWorkSuggestion(s)
       ? `project:${s.projectId}`
       : `type:${s.type}`
@@ -30,15 +29,11 @@ const uniqueSuggestions = computed<TimeSuggestion[]>(() => {
     if (!map.has(key)) {
       map.set(key, s)
     }
-    //if (map.size === 5) break
     if (map.size >= 5) break
   }
 
   return [...map.values()]
-})/*
-function suggestionKey(s: TimeSuggestion): string {
-  return isWorkSuggestion(s) ? s.projectId : s.type
-}*/
+})
 function suggestionKey(s: TimeSuggestion): string {
   return isWorkSuggestion(s)
     ? `project:${s.projectId}`
@@ -52,38 +47,6 @@ function selectSuggestion(s: TimeSuggestion) {
   }
   emit('select', s)
 }
-/*
-<div class="suggestions">
-    <div
-      v-for="s in uniqueSuggestions"
-      :key="suggestionKey(s)"
-      class="card"
-      :class="cardClass(s)"
-      @click="selectSuggestion(s)"
-    >
-      <!-- WORK / EXTRA -->
-      <template v-if="isWorkSuggestion(s)">
-        <div class="work-card">
-          <strong class="title">{{ s.title }}</strong>
-        </div>
-      </template>
-
-      <!-- MEETING -->
-      <template v-else-if="isInternalSuggestion(s)">
-        <div class="meeting-card">
-          <span>{{ s.type }}</span>
-        </div>
-      </template>
-
-      <!-- ABSENCE -->
-      <template v-else>
-        <div class="absence-card">
-          <span>{{ s.type }}</span>
-        </div>
-      </template>
-    </div>
-  </div>
-*/
 </script>
 
 <template>

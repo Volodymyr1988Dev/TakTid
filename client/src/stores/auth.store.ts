@@ -16,53 +16,6 @@ export const useAuthStore = defineStore('auth', () => {
    function clearAuth() {
     user.value = null
   }
-/*
-  async function initAuth() {
-    try {
-      await authApi.refresh()
-      const {data} = await authApi.me()
-      user.value = data
-    } catch {
-      clearAuth()
-    } finally {
-      isInitialized.value = true
-    }
-  }  
-*/
-  //let initAuthPromise: Promise<void> | null = null
-/*
-async function initAuth(force = false): Promise<void> {
-  if (initAuthPromise) {
-    return initAuthPromise
-  }
-
-  if (isInitialized.value && !force) {
-    return
-  }
-
-  initAuthPromise = (async () => {
-    try {
-      const { data } = await authApi.refresh()
-
-      if (data?.user) {
-        user.value = data.user
-      } else {
-        clearAuth()
-      }
-    } catch (error) {
-      clearAuth()
-      console.error('Auth initialization failed:', error)
-    } finally {
-      isInitialized.value = true
-    }
-  })()
-
-  try {
-    await initAuthPromise
-  } finally {
-    initAuthPromise = null
-  }
-}*/
 
 const initAuth = (force = false): Promise<void> => {
   if (isInitialized.value && !force) {
@@ -106,22 +59,6 @@ const initAuth = (force = false): Promise<void> => {
   return initAuthPromise;
 };
 
-  /*
-  async function initAuth(force = false) {
-    if (isInitialized.value && !force) {
-        return;
-      }
-    try {
-      const { data } = await authApi.refresh()
-
-      user.value = data.user
-    } catch {
-      clearAuth()
-    } finally {
-      isInitialized.value = true
-    }
-  }*/
-
   async function fetchMe() {
 
     try {
@@ -136,9 +73,6 @@ const initAuth = (force = false): Promise<void> => {
     }
   }
   async function login(payload: { email: string, password: string }) {
-    //await authApi.login(payload)
-    //const { data } = await authApi.me()
-    //user.value = data
     try {
         isLoading.value = true;
 

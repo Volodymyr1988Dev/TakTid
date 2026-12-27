@@ -12,7 +12,9 @@ import StatsPage from '../pages/StatsPage.vue'
 import MaterialListForm from './MaterialListForm.vue'
 import HelperTab from './HelperTab.vue'
 import SavedTab from '../pages/SavedTab.vue'
+import { useI18n } from 'vue-i18n'
 
+const { t } = useI18n()
 const auth = useAuthStore()
 const projectNav = useProjectNavigationStore()
 const isAdmin = computed(() => {
@@ -28,7 +30,7 @@ const bottomTab = ref<'time' | 'projects' | 'list' | 'helpers' | 'stats' | 'save
     v-if="!auth.isInitialized" 
     class="page"
   >
-    Loading...
+    {{ t('common.loading') }}...
   </div>
   <div v-else class="page">
     <!--v-if="bottomTab === 'time'"  v-if="auth.isAuthenticated && bottomTab === 'time'"-->

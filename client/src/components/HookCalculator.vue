@@ -410,15 +410,6 @@ function getEdgeStyle(edge: number) {
       <label>
         {{ t('hook.fixedEdgeRight') }}
       </label>
-      <!--
-      v-model.number="fixedEdgeRight"
-        type="number"
-        min="0"
-        step="0.01"
-        :placeholder="
-          t('hook.fixedEdgeRightPlaceholder')
-        "
-      -->
       <input
         :value="fixedEdgeRight ?? ''"
         type="number"

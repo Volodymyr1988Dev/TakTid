@@ -23,7 +23,7 @@ export const useProjectNavigationStore = defineStore(
       catch (e) {
         console.error(e)
         projectStats.value = null
-        error.value = `${e}`//t('stats.loadProjectStats')
+        error.value = `${e}`
       }
       finally {
         isLoading.value = false
