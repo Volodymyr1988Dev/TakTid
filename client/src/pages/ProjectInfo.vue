@@ -393,7 +393,7 @@ watch(
 
     <AppLoader
       v-if="loading"
-      text="{{ t('common.loading') }}..."
+      :text="t('common.loading')"
     />
 
     <div
