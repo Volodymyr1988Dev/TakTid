@@ -185,6 +185,7 @@ export default {
     lower: 'Lower spacing',
     upper: 'Upper spacing',
     segments: 'Segments',
+    needIdeal: 'Need to ideal',
   },
 
   hook: {

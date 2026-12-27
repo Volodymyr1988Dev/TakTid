@@ -182,6 +182,7 @@ export default {
     lower: 'Mai mic',
     upper: 'Mai mare',
     segments: 'Segmente',
+    needIdeal: 'Potrzeba idealnego',
   },
 
   hook: {
