@@ -147,9 +147,10 @@ function getRow(index: number) {
           <div
             class="sub"
             :class="result.lower.missing > 0 ? 'plus' : 'minus'"
-          > {{ t('calculator.needIdeal') }}:
-            {{ result.lower.missing > 0 ? '+' : '' }}
-            {{ result.lower.missing }} cm
+          > <span>{{ t('calculator.needToIdeal') }}:</span>
+            <span :class="result.lower.missing > 0 ? 'plus' : 'minus'">
+              {{ result.lower.missing > 0 ? '+' : '' }}{{ result.lower.missing }} cm
+            </span>
           </div>
 
           <div class="scale">
@@ -181,9 +182,11 @@ function getRow(index: number) {
             class="sub"
             :class="result.upper.missing > 0 ? 'plus' : 'minus'"
           >
-            {{ t('calculator.needToIdeal') }}: 
-            {{ result.upper.missing > 0 ? '+' : '' }}
-            {{ result.upper.missing }} cm
+            <span>{{ t('calculator.needToIdeal') }}:</span>
+            <span :class="result.upper.missing > 0 ? 'plus' : 'minus'">
+              {{ result.upper.missing > 0 ? '+' : '' }}{{ result.upper.missing }} cm
+            </span>
+
           </div>
 
           <div class="scale">
@@ -305,10 +308,12 @@ input {
 
 /* COLORS */
 .plus {
+  font-weight: 600;
   color: #16a34a;
 }
 
 .minus {
+  font-weight: 600;
   color: #dc2626;
 }
 
