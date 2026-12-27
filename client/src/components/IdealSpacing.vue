@@ -181,7 +181,7 @@ function getRow(index: number) {
             class="sub"
             :class="result.upper.missing > 0 ? 'plus' : 'minus'"
           >
-            {{ t('calculator.needIdeal') }}: 
+            {{ t('calculator.needToIdeal') }}: 
             {{ result.upper.missing > 0 ? '+' : '' }}
             {{ result.upper.missing }} cm
           </div>
