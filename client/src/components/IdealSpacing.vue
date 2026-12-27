@@ -143,10 +143,9 @@ function getRow(index: number) {
           <div class="sub">
             {{ t('calculator.segments') }}: {{ result.lower.segments }}
           </div>
-
+          <!--:class="result.lower.missing > 0 ? 'plus' : 'minus'"-->
           <div
             class="sub"
-            :class="result.lower.missing > 0 ? 'plus' : 'minus'"
           > <span>{{ t('calculator.needToIdeal') }}:</span>
             <span :class="result.lower.missing > 0 ? 'plus' : 'minus'">
               {{ result.lower.missing > 0 ? '+' : '' }}{{ result.lower.missing }} cm
@@ -177,10 +176,9 @@ function getRow(index: number) {
           <div class="sub">
             {{ t('calculator.segments') }}: {{ result.upper.segments }}
           </div>
-
+          <!--:class="result.upper.missing > 0 ? 'plus' : 'minus'"-->
           <div
             class="sub"
-            :class="result.upper.missing > 0 ? 'plus' : 'minus'"
           >
             <span>{{ t('calculator.needToIdeal') }}:</span>
             <span :class="result.upper.missing > 0 ? 'plus' : 'minus'">
