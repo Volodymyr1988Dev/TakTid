@@ -180,7 +180,7 @@ export default {
     lower: 'Lägre',
     upper: 'Högre',
     segments: 'Segment',
-    needToIdeal: 'Behöver till ideal',
+    toIdeal: 'Till ideal',
   },
 
   hook: {

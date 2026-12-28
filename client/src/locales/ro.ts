@@ -182,7 +182,7 @@ export default {
     lower: 'Mai mic',
     upper: 'Mai mare',
     segments: 'Segmente',
-    needToIdeal: 'Necesită până la ideal',
+    toIdeal: 'La ideal',
   },
 
   hook: {

@@ -181,7 +181,7 @@ export default {
     lower: 'Mniejszy odstęp',
     upper: 'Większy odstęp',
     segments: 'Segmenty',
-    needToIdeal: 'Potrzeba do idealnego',
+    toIdeal: 'Do idealnego',
   },
 
   hook: {

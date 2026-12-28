@@ -391,7 +391,7 @@ const spinnerText = computed(() => {
 
       <textarea
         v-model="activeForm.comment.value"
-        placeholder="{{ t('common.comment') }}"
+        :placeholder="t('common.comment')"
       />
       <p 
         v-if="absence?.error?.value" 
