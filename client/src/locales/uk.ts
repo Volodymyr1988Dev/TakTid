@@ -180,7 +180,7 @@ export default {
     lower: 'Менший інтервал',
     upper: 'Більший інтервал',
     segments: 'Сегменти',
-    needToIdeal: 'Потрібно до ідеального',
+    toIdeal: 'До ідеального',
   },
 
   hook: {

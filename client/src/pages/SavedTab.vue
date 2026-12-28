@@ -525,8 +525,6 @@ onBeforeUnmount(() => {
       </p>
     </template>
 
-    <!-- Повноекранний переглядач використовує той самий
-         useImageViewer, що й галерея ProjectInfo. -->
     <Teleport to="body">
       <div
         v-if="viewerOpen && currentViewerItem"
