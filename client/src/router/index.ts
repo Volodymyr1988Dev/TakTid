@@ -6,6 +6,7 @@ import DashboardView from '../pages/DashboardView.vue'
 import ProjectInfo from '../pages/ProjectInfo.vue'
 import ForgotPasswordView from '../pages/ForgotPasswordView.vue'
 import ResetPasswordView from '../pages/ResetPasswordView.vue'
+//import MaterialCatalogAdmin from '../pages/MaterialCatalogAdmin.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -50,7 +51,17 @@ const router = createRouter({
       path: '/account',
       component: () => import('../pages/AccountView.vue'),
       meta: { requiresAuth: true },
-    }
+    },
+    {
+      path: '/material-catalog',
+      name: 'material-catalog',
+      component: () => import('../pages/MaterialCatalogAdmin.vue'),
+      meta: {
+        requiresAuth: true,
+        requiresAdmin: true,
+      },
+    },
+
   ],
 })
 

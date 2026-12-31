@@ -7,11 +7,12 @@ import {
   onMounted,
   nextTick,
 } from 'vue'
-
+import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n'
+//import { useAuthStore } from '../stores/auth.store';
 
 import type { Project } from '../types/Project.dto'
-
+import { useToast } from '../components/composables/useToast'
 /*import {
   MATERIAL_CATALOG,
   getMaterialDefinition,
@@ -35,9 +36,10 @@ import 'primeicons/primeicons.css'
 import html2canvas from 'html2canvas'
 import jsPDF from 'jspdf'
 import { useAppResume } from '../components/composables/useAppResume'
-
+//const auth = useAuthStore();
 const { t } = useI18n()
-
+const toast = useToast()
+const router = useRouter();
 const props = defineProps<{
   projectId: string
   isAdmin: boolean
@@ -57,7 +59,7 @@ const saving = ref(false)
 const textareaRef = ref<HTMLTextAreaElement | null>(null)
 const autocompleteRef = ref<InstanceType<typeof AutoComplete> | null>(null)
 const totalPrice = ref<number | null>(null);
-const priceError = ref('');
+//const priceError = ref('');
 const calculatingPrice = ref(false);
 
 let projectLoadRequestId = 0
@@ -70,6 +72,9 @@ function createEmptyItems(): MaterialItem[] {
     note: null,
   }))
 }*/
+function openMaterialCatalog() {
+  void router.push({ name: 'material-catalog' });
+}
 function createEmptyItems(): MaterialItem[] {
   return catalogStore.items.map(material => ({
     materialKey: material.materialKey,
@@ -219,7 +224,7 @@ async function loadProject(
     resetForm()
 
     totalPrice.value = null;
-    priceError.value = '';
+    //priceError.value = '';
 
     selectedProject.value = null
 
@@ -231,6 +236,8 @@ async function loadProject(
   }
 
   materialForm.projectId = projectId
+
+  totalPrice.value = null;
 
   const project =
     projectStore.projects.find(
@@ -677,29 +684,14 @@ function showAllProjects() {
 }
 
 onMounted(async () => {
-  /*if (!projectStore.projects.length) {
-    await projectStore.load()
-  }
-
-  if (props.projectId) {
-    const project =
-      projectStore.projects.find(
-        item =>
-          item.id === props.projectId,
-      ) ?? null
-
-    selectedProject.value = project
-
-    materialForm.projectId =
-      props.projectId
-
-    await loadProject(
-      props.projectId,
-    )
+  await autoResize();
+  /*
+  try {
+    await catalogStore.load();
+  } catch {
+    toast.error(t('materialCatalog.loadError'));
   }*/
-
-  await autoResize()
-})
+});
 
 function materialLabel(
   materialKey: string,
@@ -800,23 +792,55 @@ async function calculateTotalPrice() {
 
   calculatingPrice.value = true;
   totalPrice.value = null;
-  priceError.value = '';
+  //priceError.value = '';
 
   try {
     const result = await calculateMaterialTotalPrice(
       materialForm.projectId,
+      //projectId.value
     );
 
     totalPrice.value = result.totalPrice;
+    toast.success(
+      `${t('materialCatalog.totalPrice')}: ${Number(result.totalPrice).toFixed(2)} ${result.currency}`,
+    );
   } catch (error: any) {
-    const missing = error?.response?.data?.missingMaterials;
+    const data = error?.response?.data;
+    const missing = data?.missingMaterials;
 
-    if (Array.isArray(missing) && missing.length) {
-      priceError.value =
+    if (Array.isArray(missing) && missing.length > 0) {
+      /*priceError.value =
         `Missing prices: ${missing.join(', ')}`;
     } else {
       priceError.value = 'Unable to calculate material cost';
+    }*/
+   const message = [
+        t('materialCatalog.missingPricesTitle'),
+        ...missing.map((item: any) => {
+          if (typeof item === 'string') return `• ${item}`;
+
+          return `• ${item.label ?? item.materialKey ?? t('common.unknown')}`;
+        }),
+      ].join('\n');
+
+      toast.error(message);
+      return;
     }
+    /*
+    toast.error(
+      error?.response?.data?.message ??
+      t('materialCatalog.totalPriceError'),
+    );*/
+    const backendMessage = data?.message;
+
+    toast.error(
+      Array.isArray(backendMessage)
+        ? backendMessage.join('\n')
+        : typeof backendMessage === 'string'
+          ? backendMessage
+          : t('materialCatalog.totalPriceError'),
+    );
+  
   } finally {
     calculatingPrice.value = false;
   }
@@ -866,8 +890,26 @@ async function calculateTotalPrice() {
       </AutoComplete>
     </div>
 
-    <!-- MATERIALS -->
-
+    <!-- MATERIALS 
+     <button
+          v-if="props.isAdmin"
+          type="button"
+          class="catalog-link-button"
+          @click="openMaterialCatalog"
+        >
+          {{ t('materialCatalog.manageCatalog') }}
+        </button>
+    -->
+    <div v-if="props.isAdmin" class="catalog-toolbar">
+      <button
+        type="button"
+        class="catalog-link-button"
+        @click="openMaterialCatalog"
+      >
+        <i class="pi pi-cog" />
+        {{ t('materialCatalog.manageCatalog') }}
+      </button>
+    </div>    
     <div
       v-if="
         isEditing ||
@@ -1053,13 +1095,13 @@ async function calculateTotalPrice() {
           Total material cost:
           <strong>{{ totalPrice.toFixed(2) }} SEK</strong>
         </div>
-
+        <!--
         <div
           v-if="isAdmin && priceError"
           class="material-price-error"
         >
           {{ priceError }}
-        </div>
+        </div>-->
         <button
           class="pdf-btn"
           :disabled="!visibleItems.length"
@@ -1233,6 +1275,7 @@ async function calculateTotalPrice() {
 }
 
 .material-header {
+
   min-height: 28px;
   padding: 3px 5px;
 
@@ -1244,7 +1287,27 @@ async function calculateTotalPrice() {
 
   border-bottom: 1px solid #e2e8f0;
 }
+.catalog-link-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
 
+  padding: 8px 12px;
+  border: 1px solid #2563eb;
+  border-radius: 6px;
+
+  background: transparent;
+  color: #2563eb;
+
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.catalog-link-button:hover {
+  background: #eff6ff;
+}
 .material-header > div {
   min-width: 0;
   white-space: nowrap;
@@ -1560,7 +1623,10 @@ async function calculateTotalPrice() {
 :deep(.p-dialog-footer) {
   padding: 10px 16px 13px;
 }*/
-
+.toast {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
 @media (max-width: 700px) {
   .material-form {
     padding: 3px;

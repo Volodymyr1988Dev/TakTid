@@ -9,13 +9,17 @@ import type {
   CreateMaterialCatalogItemDto,
 } from '../types/MaterialCatalog';
 import { useI18n } from 'vue-i18n';
+import { useToast } from '../components/composables/useToast';
+import { useRouter } from 'vue-router';
 
+const router = useRouter();
 const { t } = useI18n();
 const catalogStore = useMaterialCatalogStore();
 
 const editingId = ref<string | null>(null);
 const saving = ref(false);
-const errorMessage = ref('');
+//const errorMessage = ref('');
+const toast = useToast();
 
 const unitOptions = computed(() => [
   { label: t('units.piece'), value: 'units.piece' },
@@ -47,7 +51,7 @@ function resetForm() {
   form.price = null;
   form.isActive = true;
   form.sortOrder = catalogStore.adminItems.length;
-  errorMessage.value = '';
+  //errorMessage.value = '';
 }
 
 function editItem(item: AdminMaterialCatalogItem) {
@@ -60,7 +64,11 @@ function editItem(item: AdminMaterialCatalogItem) {
   form.isActive = item.isActive;
   form.sortOrder = item.sortOrder;
 
-  errorMessage.value = '';
+  //errorMessage.value = '';
+}
+
+function goBack() {
+  router.back();
 }
 
 async function save() {
@@ -69,7 +77,8 @@ async function save() {
   const label = form.label.trim();
 
   if (!label) {
-    errorMessage.value = t('materialCatalog.nameRequired');
+    //errorMessage.value = t('materialCatalog.nameRequired');
+    toast.error(t('materialCatalog.nameRequired'))
     return;
   }
 
@@ -77,7 +86,8 @@ async function save() {
     form.price !== null &&
     (!Number.isFinite(form.price) || form.price < 0)
   ) {
-    errorMessage.value = t('materialCatalog.invalidPrice');
+    //errorMessage.value = t('materialCatalog.invalidPrice');
+    toast.error(t('materialCatalog.invalidPrice'))
     return;
   }
 
@@ -91,7 +101,7 @@ async function save() {
   };
 
   saving.value = true;
-  errorMessage.value = '';
+  //errorMessage.value = '';
 
   try {
     if (editingId.value) {
@@ -101,10 +111,15 @@ async function save() {
     }
 
     resetForm();
+    toast.success(t('materialCatalog.saved'));
   } catch (error: any) {
-    errorMessage.value =
+    const message =
       error?.response?.data?.message ??
       t('materialCatalog.saveError');
+
+    toast.error(
+      Array.isArray(message) ? message.join('\n') : message,
+    );
   } finally {
     saving.value = false;
   }
@@ -115,20 +130,33 @@ async function toggleActive(item: AdminMaterialCatalogItem) {
     await catalogStore.update(item.id, {
       isActive: !item.isActive,
     });
+    toast.success(t('common.updated'));
   } catch {
-    errorMessage.value =  t('materialCatalog.statusError');
+    toast.error(t('materialCatalog.statusError'));
   }
 }
-
+/*
 onMounted(async () => {
   await catalogStore.loadForAdmin();
   resetForm();
+});*/
+onMounted(async () => {
+  try {
+    await catalogStore.loadForAdmin();
+  } catch {
+    toast.error(t('materialCatalog.loadError'));
+  } finally {
+    resetForm();
+  }
 });
 </script>
 
 <template>
   <section class="catalog-admin">
     <h2>{{ t('materialCatalog.title') }}</h2>
+    <button type="button" @click="goBack">
+      {{ t('common.back') }}
+    </button>
 
     <form class="catalog-form" @submit.prevent="save">
       <h3>
@@ -196,10 +224,10 @@ onMounted(async () => {
         />
         {{ t('materialCatalog.active') }}
       </label>
-
+      <!--
       <p v-if="errorMessage" class="error">
         {{ errorMessage }}
-      </p>
+      </p>-->
 
       <div class="form-actions">
         <button type="submit" :disabled="saving">
@@ -240,13 +268,16 @@ onMounted(async () => {
           <strong>
             {{
               item.price === null
-                ? 'Price not set'
+                ? t('materialCatalog.noPriceConfigured')
                 : `${Number(item.price).toFixed(2)} SEK`
             }}
           </strong>
 
           <span :class="item.isActive ? 'active' : 'inactive'">
-            {{ item.isActive ? 'Active' : 'Inactive' }}
+            {{ item.isActive
+              ? t('materialCatalog.active')
+              : t('materialCatalog.inactive')
+            }}
           </span>
         </div>
 
@@ -259,7 +290,10 @@ onMounted(async () => {
             type="button"
             @click="toggleActive(item)"
           >
-            {{ item.isActive ? 'Deactivate' : 'Activate' }}
+            {{ item.isActive
+              ? t('materialCatalog.deactivate')
+              : t('materialCatalog.activate')
+            }}
           </button>
         </div>
       </div>

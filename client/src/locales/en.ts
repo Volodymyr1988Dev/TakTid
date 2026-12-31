@@ -27,6 +27,7 @@ export default {
     unit: 'Unit',
     deleting: 'Deleting...',
     comment: 'Comment',
+    updated: 'Updated',
   },
     material: {
     note: 'Note',
@@ -403,5 +404,11 @@ photos: {
     invalidPrice: 'Price must be a valid non-negative number',
     saveError: 'Unable to save material',
     statusError: 'Unable to update material status',
+    saved: 'Material saved',
+    missingPricesTitle: 'Prices are not configured for these materials:',
+    totalPrice: 'Total material price',
+    totalPriceError: 'Unable to calculate total material price',
+    manageCatalog: 'Manage materials and prices',
+    statusUpdated: 'Updated',
   },
 }
