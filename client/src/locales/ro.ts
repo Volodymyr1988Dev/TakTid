@@ -410,6 +410,7 @@ export default {
     totalPrice: 'Prețul total al materialelor',
     totalPriceError: 'Nu s-a putut calcula prețul total al materialelor',
     manageCatalog: 'Gestionează materialele și prețurile',
+    calculating: 'Se calculează...',
   },
 
 }

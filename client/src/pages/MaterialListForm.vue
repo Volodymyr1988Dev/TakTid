@@ -330,6 +330,7 @@ watch(
 )
 
 function edit() {
+  totalPrice.value = null;
   if (!materialStore.materialList) {
     isEditing.value = true
     return
@@ -386,7 +387,8 @@ async function save() {
     }
 
     await materialStore.save(payload)
-
+    
+    totalPrice.value = null;
     fillFormFromList()
 
     isEditing.value = false
@@ -766,7 +768,7 @@ useAppResume(async () => {
   ) {
     return
   }
-
+  totalPrice.value = null;
   const list = await materialStore.load(projectId)
 
   if (
@@ -1085,7 +1087,7 @@ async function calculateTotalPrice() {
             class="pi pi-spin pi-spinner"
           />
           <i v-else class="pi pi-calculator" />
-          {{ calculatingPrice ? 'Calculating...' : 'Total price' }}
+          {{ calculatingPrice ? t('materialCatalog.calculating') : t('materialCatalog.totalPrice') }}
         </button>
 
         <div

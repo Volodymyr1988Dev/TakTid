@@ -409,6 +409,7 @@ export default {
     totalPrice: 'Łączna cena materiałów',
     totalPriceError: 'Nie można obliczyć łącznej ceny materiałów',
     manageCatalog: 'Zarządzaj materiałami i cenami',
+    calculating: 'Obliczanie...',
   },
 
 }

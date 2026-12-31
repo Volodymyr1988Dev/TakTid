@@ -410,5 +410,6 @@ photos: {
     totalPriceError: 'Unable to calculate total material price',
     manageCatalog: 'Manage materials and prices',
     statusUpdated: 'Updated',
+    calculating: 'Calculating...',
   },
 }
