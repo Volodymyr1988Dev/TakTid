@@ -72,6 +72,16 @@ export class MaterialCatalogService {
     // Захист від одночасного створення однакових ключів.
     const maxAttempts = 5;
 
+    const lastItem = await this.repository.findOne({
+      where: {},
+      order: {
+        sortOrder: 'DESC',
+      },
+      select: {
+        sortOrder: true,
+      },
+    });
+    const nextSortOrder = (lastItem?.sortOrder ?? -1) + 1;
     for (let attempt = 0; attempt < maxAttempts; attempt++) {
       const materialKey = await this.generateUniqueKey(baseKey);
 
@@ -82,9 +92,9 @@ export class MaterialCatalogService {
         category: dto.category?.trim() || null,
         price: dto.price ?? null,
         isActive: dto.isActive ?? true,
-        sortOrder: dto.sortOrder ?? 0,
+        sortOrder: nextSortOrder,
       });
-
+      
       try {
         return await this.repository.save(item);
       } catch (error) {

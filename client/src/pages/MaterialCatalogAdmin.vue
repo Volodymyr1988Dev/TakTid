@@ -1,6 +1,6 @@
 
 <script setup lang="ts">
-import { onMounted, reactive, ref, computed } from 'vue';
+import { onMounted, reactive, ref, computed, nextTick } from 'vue';
 
 import { useMaterialCatalogStore } from '../stores/materialCatalog.store';
 
@@ -20,7 +20,7 @@ const editingId = ref<string | null>(null);
 const saving = ref(false);
 //const errorMessage = ref('');
 const toast = useToast();
-
+const catalogFormRef = ref<HTMLFormElement | null>(null);
 const unitOptions = computed(() => [
   { label: t('units.piece'), value: 'units.piece' },
   { label: t('units.meter'), value: 'units.meter' },
@@ -54,7 +54,7 @@ function resetForm() {
   //errorMessage.value = '';
 }
 
-function editItem(item: AdminMaterialCatalogItem) {
+async function editItem(item: AdminMaterialCatalogItem) {
   editingId.value = item.id;
 
   form.label = item.label;
@@ -64,6 +64,12 @@ function editItem(item: AdminMaterialCatalogItem) {
   form.isActive = item.isActive;
   form.sortOrder = item.sortOrder;
 
+  await nextTick();
+
+  catalogFormRef.value?.scrollIntoView({
+    behavior: 'smooth',
+    block: 'start',
+  });
   //errorMessage.value = '';
 }
 
@@ -158,7 +164,11 @@ onMounted(async () => {
       {{ t('common.back') }}
     </button>
 
-    <form class="catalog-form" @submit.prevent="save">
+    <form 
+      ref="catalogFormRef"
+      class="catalog-form" 
+      @submit.prevent="save"
+    >
       <h3>
         {{ editingId ? t('materialCatalog.editMaterial') : t('materialCatalog.addMaterial') }}
       </h3>
@@ -206,7 +216,7 @@ onMounted(async () => {
           :placeholder="t('materialCatalog.noPriceConfigured')"
         />
       </label>
-
+      <!--
       <label>
         {{ t('materialCatalog.sortOrder') }}
         <input
@@ -215,7 +225,7 @@ onMounted(async () => {
           min="0"
           step="1"
         />
-      </label>
+      </label>-->
 
       <label class="active-control">
         <input
@@ -315,6 +325,7 @@ onMounted(async () => {
   padding: 16px;
   border: 1px solid #d1d5db;
   border-radius: 10px;
+  scroll-margin-top: 20px;
 }
 
 .catalog-form label {

@@ -407,6 +407,7 @@ export default {
     totalPrice: 'Totalt materialpris',
     totalPriceError: 'Kunde inte beräkna totalt materialpris',
     manageCatalog: 'Hantera material och priser',
+    calculating: 'Beräknar...',
   },
 
 }
