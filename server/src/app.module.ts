@@ -23,6 +23,7 @@ import { SalaryHistoryModule } from './modules/salary-history.module';
 import { ProjectTaskModule } from './modules/projectTask.module';
 import { ProjectMaterialModule } from './modules/ProjectMaterial.module';
 import { TimePeriodLockModule } from './modules/timePeriodLock.module';
+import { MaterialCatalogModule } from './modules/materialCatalog.module';
 
 @Module({
   imports: [
@@ -48,6 +49,7 @@ import { TimePeriodLockModule } from './modules/timePeriodLock.module';
     ProjectTaskModule,
     ProjectMaterialModule,
     TimePeriodLockModule,
+    MaterialCatalogModule,
   ],
   controllers: [AppController],
   providers: [

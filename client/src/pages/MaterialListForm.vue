@@ -12,13 +12,14 @@ import { useI18n } from 'vue-i18n'
 
 import type { Project } from '../types/Project.dto'
 
-import {
+/*import {
   MATERIAL_CATALOG,
   getMaterialDefinition,
-} from '../const/MaterialCatalog'
-
+} from '../const/MaterialCatalog'*/
+import { useMaterialCatalogStore } from '../stores/materialCatalog.store'
 import AutoComplete from 'primevue/autocomplete'
-import Dialog from 'primevue/dialog'
+//import Dialog from 'primevue/dialog'
+import { calculateMaterialTotalPrice } from '../api/projectMaterial.api'
 
 import type {
   CreateMaterialListDto,
@@ -44,27 +45,38 @@ const props = defineProps<{
 
 const projectStore = useProjectStore()
 const materialStore = useProjectMaterialStore()
+const catalogStore = useMaterialCatalogStore()
 
 const filteredProjects = ref<Project[]>([])
 const selectedProject = ref<Project | null>(null)
 
 const isEditing = ref(false)
-const priceDialog = ref(false)
+//const priceDialog = ref(false)
 const saving = ref(false)
 
 const textareaRef = ref<HTMLTextAreaElement | null>(null)
 const autocompleteRef = ref<InstanceType<typeof AutoComplete> | null>(null)
-let projectLoadRequestId = 0
+const totalPrice = ref<number | null>(null);
+const priceError = ref('');
+const calculatingPrice = ref(false);
 
+let projectLoadRequestId = 0
+/*
 function createEmptyItems(): MaterialItem[] {
   return MATERIAL_CATALOG.map(material => ({
     materialKey: material.key,
     quantity: null,
-    price: null,
+    //price: null,
+    note: null,
+  }))
+}*/
+function createEmptyItems(): MaterialItem[] {
+  return catalogStore.items.map(material => ({
+    materialKey: material.materialKey,
+    quantity: null,
     note: null,
   }))
 }
-
 const materialForm = reactive<MaterialFormState>({
   projectId: '',
   other: '',
@@ -87,7 +99,7 @@ function resetForm() {
   materialForm.other = ''
   materialForm.items = createEmptyItems()
 }
-
+/*
 function fillFormFromList() {
   const list = materialStore.materialList
 
@@ -120,6 +132,51 @@ function fillFormFromList() {
       note: existing?.note ?? null,
     }
   })
+}*/
+function fillFormFromList() {
+  const list = materialStore.materialList;
+
+  if (!list) {
+    resetForm();
+    return;
+  }
+
+  materialForm.other = list.other ?? '';
+
+  const catalogItems = catalogStore.items.map(material => {
+    const existing = list.items?.find(
+      item => item.materialKey === material.materialKey,
+    );
+
+    return {
+      materialKey: material.materialKey,
+      quantity:
+        existing?.quantity == null
+          ? null
+          : Number(existing.quantity),
+      note: existing?.note ?? null,
+    };
+  });
+
+  const knownKeys = new Set(
+    catalogStore.items.map(item => item.materialKey),
+  );
+
+  const historicalItems = (list.items ?? [])
+    .filter(item => !knownKeys.has(item.materialKey))
+    .map(item => ({
+      materialKey: item.materialKey,
+      label: item.label,
+      unitKey: item.unitKey ?? null,
+      quantity:
+        item.quantity == null ? null : Number(item.quantity),
+      note: item.note ?? null,
+    }));
+
+  materialForm.items = [
+    ...catalogItems,
+    ...historicalItems,
+  ];
 }
 
 function projectLabel(project: Project): string {
@@ -161,6 +218,9 @@ async function loadProject(
 
     resetForm()
 
+    totalPrice.value = null;
+    priceError.value = '';
+
     selectedProject.value = null
 
     isEditing.value = true
@@ -181,6 +241,11 @@ async function loadProject(
 
   materialStore.clear()
   resetForm()
+
+  if (!catalogStore.items.length) {
+    await catalogStore.load();
+  }
+
   const list = await materialStore.load(projectId)
   //await materialStore.load(projectId)
 
@@ -304,11 +369,11 @@ async function save() {
             .map(item => ({
               materialKey: item.materialKey,
               quantity: Number(item.quantity),
-              price:
+              /*price:
                 item.price == null ||
                 !Number.isFinite(Number(item.price))
                   ? null
-                  : Number(item.price),
+                  : Number(item.price),*/
               note: item.note?.trim() || null,
             })),
     }
@@ -322,10 +387,10 @@ async function save() {
     saving.value = false
   }
 }
-
+/*
 function openPriceModal() {
   priceDialog.value = true
-}
+}*/
 
 async function downloadPdf() {
   if (!selectedProject.value || !visibleItems.value.length) {
@@ -639,26 +704,48 @@ onMounted(async () => {
 function materialLabel(
   materialKey: string,
 ): string {
-  const material =
+  /*const material =
     getMaterialDefinition(
       materialKey,
-    )
+    )*/
 
-  return material?.label ?? materialKey
+  //return (catalogStore.getByKey(materialKey)?.label ?? materialKey )
+  //material?.label ?? materialKey
+  const savedItem = materialForm.items.find(
+    item => item.materialKey === materialKey,
+  );
+
+  return (
+    catalogStore.getByKey(materialKey)?.label ??
+    savedItem?.label ??
+    materialKey
+  );
 }
 
 function materialUnit(
   materialKey: string,
 ): string {
-  const material =
+  /*const material =
     getMaterialDefinition(
       materialKey,
     )
 
   return material
     ? t(material.unitKey)
-    : ''
-}
+    : ''*/
+    //const material = catalogStore.getByKey(materialKey);
+
+    //return material ? t(material.unitKey) : '';
+    const savedItem = materialForm.items.find(
+      item => item.materialKey === materialKey,
+    );
+
+    const unitKey =
+      catalogStore.getByKey(materialKey)?.unitKey ??
+      savedItem?.unitKey;
+
+    return unitKey ? t(unitKey) : '';
+  }
 function setProjectInputReadonly() {
   nextTick(() => {
     const component = autocompleteRef.value as unknown as {
@@ -708,6 +795,32 @@ useAppResume(async () => {
 
   await autoResize()
 })
+async function calculateTotalPrice() {
+  if (!props.isAdmin || !materialForm.projectId) return;
+
+  calculatingPrice.value = true;
+  totalPrice.value = null;
+  priceError.value = '';
+
+  try {
+    const result = await calculateMaterialTotalPrice(
+      materialForm.projectId,
+    );
+
+    totalPrice.value = result.totalPrice;
+  } catch (error: any) {
+    const missing = error?.response?.data?.missingMaterials;
+
+    if (Array.isArray(missing) && missing.length) {
+      priceError.value =
+        `Missing prices: ${missing.join(', ')}`;
+    } else {
+      priceError.value = 'Unable to calculate material cost';
+    }
+  } finally {
+    calculatingPrice.value = false;
+  }
+}
 </script>
 
 <template>
@@ -908,7 +1021,7 @@ useAppResume(async () => {
 
           {{ t('common.edit') }}
         </button>
-
+        <!--
         <button
           v-if="isAdmin"
           class="edit-prices-btn"
@@ -918,6 +1031,35 @@ useAppResume(async () => {
 
           {{ t('common.editPrices') }}
         </button>
+        -->
+        <button
+          v-if="isAdmin && !isEditing"
+          class="edit-prices-btn"
+          :disabled="calculatingPrice"
+          @click="calculateTotalPrice"
+        >
+          <i
+            v-if="calculatingPrice"
+            class="pi pi-spin pi-spinner"
+          />
+          <i v-else class="pi pi-calculator" />
+          {{ calculatingPrice ? 'Calculating...' : 'Total price' }}
+        </button>
+
+        <div
+          v-if="isAdmin && totalPrice !== null"
+          class="material-total-price"
+        >
+          Total material cost:
+          <strong>{{ totalPrice.toFixed(2) }} SEK</strong>
+        </div>
+
+        <div
+          v-if="isAdmin && priceError"
+          class="material-price-error"
+        >
+          {{ priceError }}
+        </div>
         <button
           class="pdf-btn"
           :disabled="!visibleItems.length"
@@ -927,7 +1069,7 @@ useAppResume(async () => {
           <span>PDF</span>
         </button>
       </template>
-
+      <!--
       <button
         v-if="
           isEditing &&
@@ -940,8 +1082,9 @@ useAppResume(async () => {
 
         {{ t('common.editPrices') }}
       </button>
+      -->
     </div>
-
+    <!--
     <Dialog
       v-model:visible="priceDialog"
       modal
@@ -974,7 +1117,7 @@ useAppResume(async () => {
           />
         </div>
       </div>
-
+      
       <template #footer>
         <button
           class="dialog-done-btn"
@@ -986,6 +1129,7 @@ useAppResume(async () => {
         </button>
       </template>
     </Dialog>
+    -->
   </div>
 </template>
 
@@ -1349,7 +1493,7 @@ useAppResume(async () => {
 .edit-prices-btn:hover {
   opacity: 0.9;
 }
-
+/*
 .price-list {
   display: flex;
   flex-direction: column;
@@ -1415,7 +1559,7 @@ useAppResume(async () => {
 
 :deep(.p-dialog-footer) {
   padding: 10px 16px 13px;
-}
+}*/
 
 @media (max-width: 700px) {
   .material-form {

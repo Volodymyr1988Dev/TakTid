@@ -57,3 +57,18 @@ export async function deleteMaterialList(
 ): Promise<void> {
   await api.delete(`/project-materials/${id}`)
 }
+
+export interface MaterialTotalPriceResponse {
+  totalPrice: number;
+  currency: string;
+}
+
+export async function calculateMaterialTotalPrice(
+  projectId: string,
+): Promise<MaterialTotalPriceResponse> {
+  const { data } = await api.get<MaterialTotalPriceResponse>(
+    `/project-materials/project/${projectId}/total-price`,
+  );
+
+  return data;
+}

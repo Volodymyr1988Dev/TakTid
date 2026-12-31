@@ -6,16 +6,26 @@ import {
   Param,
   Patch,
   Post,
+  UseGuards,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { ProjectMaterialService } from '../services/ProjectMaterial.service';
 import { CreateMaterialListDto } from '../types/project/material/CreateMaterialList.dto';
 import { UpdateMaterialListDto } from '../types/project/material/UpdateMaterialList.dto';
+import { AdminGuard } from '../types/auth/admin.guard';
 
 @ApiTags('Project Materials')
 @Controller('project-materials')
 export class ProjectMaterialController {
   constructor(private readonly service: ProjectMaterialService) {}
+
+  @Get('project/:projectId/total-price')
+  @UseGuards(AdminGuard)
+  calculateTotalPrice(
+    @Param('projectId') projectId: string,
+  ) {
+    return this.service.calculateTotalPrice(projectId);
+  }
 
   @Get('project/:projectId')
   getByProject(

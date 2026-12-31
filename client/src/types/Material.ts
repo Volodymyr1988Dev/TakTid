@@ -1,10 +1,14 @@
 export interface MaterialItem {
+  id?: string;
   //label: string
   materialKey: string
   quantity: number | null
-  price: number | null
+  //price: number | null
   //unit: string
+  label?: string;
+  unitKey?: string | null;
   note: string | null
+  sortOrder?: number;
 }
 
 export interface MaterialList {
