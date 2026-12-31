@@ -19,13 +19,13 @@ export class MaterialItemDto {
   @Min(0)
   quantity!: number | null;
 
-  @IsOptional()
+ /* @IsOptional()
   @IsNumber({
     allowNaN: false,
     allowInfinity: false,
   })
   @Min(0)
-  price!: number | null;
+  price!: number | null;*/
 
   @IsOptional()
   @IsString()

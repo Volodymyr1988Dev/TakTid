@@ -16,6 +16,7 @@ import { PasswordResetToken } from '../entities/Auth/PasswordResetToken';
 import { TimePeriodLock } from '../entities/TimePeriodLock/TimePeriodLock';
 import { ProjectImageInteraction } from '../entities/Project/ProjectImageInteraction';
 import { ProjectImageComment } from '../entities/Project/ProjectImageComment';
+import { MaterialCatalogItem } from '../entities/Project/MaterialCatalogItem';
 
 const useSSL = process.env.DATABASE_URL?.includes('neon.tech') ?? false;
 
@@ -40,6 +41,7 @@ export const baseConfig: DataSourceOptions = {
     TimePeriodLock,
     ProjectImageInteraction,
     ProjectImageComment,
+    MaterialCatalogItem,
   ],
   migrations: ['dist/migrations/*.js'],
 
@@ -47,7 +49,7 @@ export const baseConfig: DataSourceOptions = {
   logging: true,
 };
 
-console.log('DB URL:', process.env.DATABASE_URL);
+//console.log('DB URL:', process.env.DATABASE_URL);
 export const AppDataSource = new DataSource({
   ...baseConfig,
   migrations: ['src/migrations/*.ts'],

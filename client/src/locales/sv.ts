@@ -38,6 +38,9 @@ export default {
     bucket: "hink",
     roll: "rulle",
     squareMeter: 'm²',
+    kilogram: 'kg',
+    liter: 'l',
+    hour: 'h'
   },
 
   project: {
@@ -372,6 +375,32 @@ export default {
     title: 'Förslag',
     noSuggestions: 'Inga förslag tillgängliga',
     createSuggestions: 'Vänligen skapa förslag genom att välja projekt eller frånvaroanledning.',
-  }
+  },
+  materialCatalog: {
+    title: 'Materialkatalog',
+    editMaterial: 'Redigera material',
+    addMaterial: 'Lägg till material',
+    materialName: 'Materialnamn',
+    unit: 'Enhet',
+    category: 'Kategori',
+    categoryPlaceholder: 'Till exempel: Takläggning',
+    globalPrice: 'Globalt pris (SEK)',
+    noPriceConfigured: 'Inget pris konfigurerat',
+    sortOrder: 'Sorteringsordning',
+    active: 'Aktiv',
+    inactive: 'Inaktiv',
+    saveMaterial: 'Spara material',
+    saving: 'Sparar...',
+    loading: 'Laddar katalog...',
+    noCategory: 'Ingen kategori',
+    edit: 'Redigera',
+    activate: 'Aktivera',
+    deactivate: 'Inaktivera',
+    cancel: 'Avbryt',
+    nameRequired: 'Materialnamn krävs',
+    invalidPrice: 'Priset måste vara ett giltigt icke-negativt tal',
+    saveError: 'Kunde inte spara materialet',
+    statusError: 'Kunde inte uppdatera materialets status',
+  },
 
 }
