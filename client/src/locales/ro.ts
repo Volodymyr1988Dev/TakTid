@@ -26,6 +26,7 @@ export default {
     deleting: 'Se șterge...',
     saving: 'Se salvează...',
     comment: 'Comentariu',
+    updated: 'Actualizat',
   },
   material: {
     note: 'Notă',
@@ -404,6 +405,11 @@ export default {
     invalidPrice: 'Prețul trebuie să fie un număr valid nenegativ',
     saveError: 'Nu s-a putut salva materialul',
     statusError: 'Nu s-a putut actualiza starea materialului',
+    saved: 'Material salvat',
+    missingPricesTitle: 'Prețurile nu sunt configurate pentru aceste materiale:',
+    totalPrice: 'Prețul total al materialelor',
+    totalPriceError: 'Nu s-a putut calcula prețul total al materialelor',
+    manageCatalog: 'Gestionează materialele și prețurile',
   },
 
 }

@@ -25,6 +25,7 @@ export default {
     unit: 'Одиниця',
     deleting: 'Tar bort...',
     comment: 'Kommentar',
+    updated: 'Uppdaterad',
   },
   material: {
     note: 'Anteckning',
@@ -401,6 +402,11 @@ export default {
     invalidPrice: 'Priset måste vara ett giltigt icke-negativt tal',
     saveError: 'Kunde inte spara materialet',
     statusError: 'Kunde inte uppdatera materialets status',
+    saved: 'Material sparat',
+    missingPricesTitle: 'Priser är inte konfigurerade för dessa material:',
+    totalPrice: 'Totalt materialpris',
+    totalPriceError: 'Kunde inte beräkna totalt materialpris',
+    manageCatalog: 'Hantera material och priser',
   },
 
 }

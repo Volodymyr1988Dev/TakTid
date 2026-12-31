@@ -1,3 +1,4 @@
+
 import {
   BadRequestException,
   Injectable,
@@ -5,7 +6,11 @@ import {
 } from '@nestjs/common';
 
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, Repository, QueryFailedError } from 'typeorm';
+import {
+  In,
+  QueryFailedError,
+  Repository,
+} from 'typeorm';
 
 import { MaterialCatalogItem } from '../entities/Project/MaterialCatalogItem';
 
@@ -19,6 +24,8 @@ export class MaterialCatalogService {
     private readonly repository: Repository<MaterialCatalogItem>,
   ) {}
 
+  // Активний каталог для звичайних користувачів.
+  // Ціну навмисно не повертаємо.
   async findAll() {
     return this.repository.find({
       where: { isActive: true },
@@ -38,6 +45,7 @@ export class MaterialCatalogService {
     });
   }
 
+  // Повний каталог для адміністратора, включно з цінами.
   async findAllForAdmin() {
     return this.repository.find({
       order: {
@@ -49,39 +57,28 @@ export class MaterialCatalogService {
 
   async create(dto: CreateMaterialCatalogItemDto) {
     const label = dto.label.trim();
+    const unitKey = dto.unitKey.trim();
 
     if (!label) {
       throw new BadRequestException('Material name is required');
     }
 
-    const baseKey = label
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '_')
-    .replace(/^_+|_+$/g, '')
-    .slice(0, 80) || 'material';
+    if (!unitKey) {
+      throw new BadRequestException('Material unit is required');
+    }
 
-    /*const materialKey = await this.generateUniqueKey(label);
+    const baseKey = this.createBaseKey(label);
 
-    const item = this.repository.create({
-      materialKey,
-      label,
-      unitKey: dto.unitKey,
-      category: dto.category?.trim() || null,
-      price: dto.price ?? null,
-      isActive: dto.isActive ?? true,
-      sortOrder: dto.sortOrder ?? 0,
-    });
+    // Захист від одночасного створення однакових ключів.
+    const maxAttempts = 5;
 
-    return this.repository.save(item);*/
-    for (let attempt = 0; attempt < 5; attempt++) {
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
       const materialKey = await this.generateUniqueKey(baseKey);
 
       const item = this.repository.create({
         materialKey,
         label,
-        unitKey: dto.unitKey,
+        unitKey,
         category: dto.category?.trim() || null,
         price: dto.price ?? null,
         isActive: dto.isActive ?? true,
@@ -93,21 +90,26 @@ export class MaterialCatalogService {
       } catch (error) {
         const isUniqueViolation =
           error instanceof QueryFailedError &&
-          (error as QueryFailedError & {
-            driverError?: { code?: string };
-          }).driverError?.code === '23505';
+          (
+            error as QueryFailedError & {
+              driverError?: { code?: string };
+            }
+          ).driverError?.code === '23505';
 
-        if (!isUniqueViolation) {
+        if (!isUniqueViolation || attempt === maxAttempts - 1) {
           throw error;
         }
       }
     }
 
     throw new BadRequestException(
-      'Unable to generate a unique material key. Please try again.',
+      'Unable to generate a unique material key',
     );
   }
 
+  // Метадані матеріалів для відображення в уже створених проєктах.
+  // Не фільтруємо isActive: старі неактивні матеріали теж мають відображатися.
+  // Ціну не повертаємо.
   async findByKeysForDisplay(materialKeys: string[]) {
     const uniqueKeys = [...new Set(materialKeys)];
 
@@ -152,7 +154,13 @@ export class MaterialCatalogService {
     }
 
     if (dto.unitKey !== undefined) {
-      item.unitKey = dto.unitKey;
+      const unitKey = dto.unitKey.trim();
+
+      if (!unitKey) {
+        throw new BadRequestException('Material unit is required');
+      }
+
+      item.unitKey = unitKey;
     }
 
     if (dto.category !== undefined) {
@@ -174,24 +182,38 @@ export class MaterialCatalogService {
     return this.repository.save(item);
   }
 
+  // Пошук актуальних цін для серверного розрахунку.
+  // Використовувати тільки всередині серверної логіки.
   async findByKeysForCalculation(materialKeys: string[]) {
     const uniqueKeys = [...new Set(materialKeys)];
 
     if (uniqueKeys.length === 0) {
-        return [];
+      return [];
     }
 
     return this.repository.find({
-        where: {
+      where: {
         materialKey: In(uniqueKeys),
-        },
-        select: {
+      },
+      select: {
         materialKey: true,
         label: true,
         price: true,
-        },
+      },
     });
-    }
+  }
+
+  private createBaseKey(label: string): string {
+    return (
+      label
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '')
+        .slice(0, 80) || 'material'
+    );
+  }
 
   private async generateUniqueKey(baseKey: string): Promise<string> {
     let key = baseKey;

@@ -26,6 +26,7 @@ export default {
     unit: 'Jednostka',
     deleting: 'Usuwanie...',
     comment: 'Komentarz',
+    updated: 'Zaktualizowano',
   },
   material: {
     note: 'Uwagi',
@@ -403,6 +404,11 @@ export default {
     invalidPrice: 'Cena musi być prawidłową liczbą nieujemną',
     saveError: 'Nie można zapisać materiału',
     statusError: 'Nie można zaktualizować statusu materiału',
+    saved: 'Zapisano materiał',
+    missingPricesTitle: 'Nie skonfigurowano cen dla tych materiałów:',
+    totalPrice: 'Łączna cena materiałów',
+    totalPriceError: 'Nie można obliczyć łącznej ceny materiałów',
+    manageCatalog: 'Zarządzaj materiałami i cenami',
   },
 
 }
