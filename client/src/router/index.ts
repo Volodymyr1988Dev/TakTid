@@ -55,7 +55,20 @@ const router = createRouter({
     {
       path: '/material-catalog',
       name: 'material-catalog',
-      component: () => import('../pages/MaterialCatalogAdmin.vue'),
+      //component: () => import('../pages/MaterialCatalogAdmin.vue'),
+      component: () => {
+        console.log('[ROUTE] MaterialCatalog import START');
+
+        return import('../pages/MaterialCatalogAdmin.vue')
+          .then((module) => {
+            console.log('[ROUTE] MaterialCatalog import SUCCESS');
+            return module;
+          })
+          .catch((error) => {
+            console.error('[ROUTE] MaterialCatalog import FAILED', error);
+            throw error;
+          });
+      },
       meta: {
         requiresAuth: true,
         requiresAdmin: true,
@@ -140,6 +153,17 @@ router.afterEach((to, from, failure) => {
 
 router.onError((error) => {
   console.error('[ROUTER] Navigation error:', error);
+});
+router.afterEach((to, from, failure) => {
+  console.log('[ROUTER] afterEach', {
+    to: to.fullPath,
+    from: from.fullPath,
+    failure,
+  });
+});
+
+router.onError((error) => {
+  console.error('[ROUTER] onError', error);
 });
 
 export default router
