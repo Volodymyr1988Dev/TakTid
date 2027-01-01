@@ -1,6 +1,5 @@
-
 <script setup lang="ts">
-import { onMounted, reactive, ref, computed, nextTick } from 'vue';
+import { onMounted, reactive, ref, computed } from 'vue';
 
 import { useMaterialCatalogStore } from '../stores/materialCatalog.store';
 
@@ -8,6 +7,7 @@ import type {
   AdminMaterialCatalogItem,
   CreateMaterialCatalogItemDto,
 } from '../types/MaterialCatalog';
+
 import { useI18n } from 'vue-i18n';
 import { useToast } from '../components/composables/useToast';
 import { useRouter } from 'vue-router';
@@ -15,12 +15,11 @@ import { useRouter } from 'vue-router';
 const router = useRouter();
 const { t } = useI18n();
 const catalogStore = useMaterialCatalogStore();
+const toast = useToast();
 
 const editingId = ref<string | null>(null);
 const saving = ref(false);
-//const errorMessage = ref('');
-const toast = useToast();
-const catalogFormRef = ref<HTMLFormElement | null>(null);
+
 const unitOptions = computed(() => [
   { label: t('units.piece'), value: 'units.piece' },
   { label: t('units.meter'), value: 'units.meter' },
@@ -34,6 +33,7 @@ const unitOptions = computed(() => [
   { label: t('units.hour'), value: 'units.hour' },
 ]);
 
+// Форма додавання нового матеріалу
 const form = reactive({
   label: '',
   unitKey: 'units.piece',
@@ -43,38 +43,54 @@ const form = reactive({
   sortOrder: 0,
 });
 
+// Окрема форма редагування матеріалу в списку
+const editForm = reactive({
+  label: '',
+  unitKey: 'units.piece',
+  category: '',
+  price: null as number | null,
+  isActive: true,
+  sortOrder: 0,
+});
+
 function resetForm() {
-  editingId.value = null;
   form.label = '';
   form.unitKey = 'units.piece';
   form.category = '';
   form.price = null;
   form.isActive = true;
   form.sortOrder = catalogStore.adminItems.length;
-  //errorMessage.value = '';
 }
 
-async function editItem(item: AdminMaterialCatalogItem) {
+function startEdit(item: AdminMaterialCatalogItem) {
   editingId.value = item.id;
 
-  form.label = item.label;
-  form.unitKey = item.unitKey;
-  form.category = item.category ?? '';
-  form.price = item.price;
-  form.isActive = item.isActive;
-  form.sortOrder = item.sortOrder;
+  editForm.label = item.label;
+  editForm.unitKey = item.unitKey;
+  editForm.category = item.category ?? '';
+  editForm.price = item.price;
+  editForm.isActive = item.isActive;
+  editForm.sortOrder = item.sortOrder;
+}
 
-  await nextTick();
-
-  catalogFormRef.value?.scrollIntoView({
-    behavior: 'smooth',
-    block: 'start',
-  });
-  //errorMessage.value = '';
+function cancelEdit() {
+  editingId.value = null;
 }
 
 function goBack() {
   router.back();
+}
+
+function validatePrice(price: number | null): boolean {
+  if (
+    price !== null &&
+    (!Number.isFinite(price) || price < 0)
+  ) {
+    toast.error(t('materialCatalog.invalidPrice'));
+    return false;
+  }
+
+  return true;
 }
 
 async function save() {
@@ -83,19 +99,11 @@ async function save() {
   const label = form.label.trim();
 
   if (!label) {
-    //errorMessage.value = t('materialCatalog.nameRequired');
-    toast.error(t('materialCatalog.nameRequired'))
+    toast.error(t('materialCatalog.nameRequired'));
     return;
   }
 
-  if (
-    form.price !== null &&
-    (!Number.isFinite(form.price) || form.price < 0)
-  ) {
-    //errorMessage.value = t('materialCatalog.invalidPrice');
-    toast.error(t('materialCatalog.invalidPrice'))
-    return;
-  }
+  if (!validatePrice(form.price)) return;
 
   const payload: CreateMaterialCatalogItemDto = {
     label,
@@ -107,14 +115,9 @@ async function save() {
   };
 
   saving.value = true;
-  //errorMessage.value = '';
 
   try {
-    if (editingId.value) {
-      await catalogStore.update(editingId.value, payload);
-    } else {
-      await catalogStore.create(payload);
-    }
+    await catalogStore.create(payload);
 
     resetForm();
     toast.success(t('materialCatalog.saved'));
@@ -131,21 +134,63 @@ async function save() {
   }
 }
 
+async function saveEdit(item: AdminMaterialCatalogItem) {
+  if (saving.value) return;
+
+  const label = editForm.label.trim();
+
+  if (!label) {
+    toast.error(t('materialCatalog.nameRequired'));
+    return;
+  }
+
+  if (!validatePrice(editForm.price)) return;
+
+  const payload: CreateMaterialCatalogItemDto = {
+    label,
+    unitKey: editForm.unitKey,
+    category: editForm.category.trim() || null,
+    price: editForm.price,
+    isActive: editForm.isActive,
+
+    // Порядок не змінюємо під час редагування.
+    sortOrder: item.sortOrder,
+  };
+
+  saving.value = true;
+
+  try {
+    await catalogStore.update(item.id, payload);
+
+    editingId.value = null;
+    toast.success(t('materialCatalog.saved'));
+  } catch (error: any) {
+    const message =
+      error?.response?.data?.message ??
+      t('materialCatalog.saveError');
+
+    toast.error(
+      Array.isArray(message) ? message.join('\n') : message,
+    );
+  } finally {
+    saving.value = false;
+  }
+}
+
 async function toggleActive(item: AdminMaterialCatalogItem) {
+  if (saving.value) return;
+
   try {
     await catalogStore.update(item.id, {
       isActive: !item.isActive,
     });
+
     toast.success(t('common.updated'));
   } catch {
     toast.error(t('materialCatalog.statusError'));
   }
 }
-/*
-onMounted(async () => {
-  await catalogStore.loadForAdmin();
-  resetForm();
-});*/
+
 onMounted(async () => {
   try {
     await catalogStore.loadForAdmin();
@@ -263,49 +308,142 @@ onMounted(async () => {
         v-for="item in catalogStore.adminItems"
         :key="item.id"
         class="catalog-item"
+        :class="{ 'is-editing': editingId === item.id }"
       >
-        <div class="catalog-item-info">
-          <strong>{{ item.label }}</strong>
+        <!-- Режим редагування вибраного матеріалу -->
+        <template v-if="editingId === item.id">
+          <div class="catalog-edit-form">
+            <h3>{{ t('materialCatalog.editMaterial') }}</h3>
 
-          <small>
-            {{ item.materialKey }} · {{ item.unitKey }}
-          </small>
+            <label>
+              {{ t('materialCatalog.materialName') }}
+              <input
+                v-model="editForm.label"
+                type="text"
+                maxlength="200"
+                required
+              />
+            </label>
 
-          <small>
-            {{ item.category || t('materialCatalog.noCategory') }}
-          </small>
+            <label>
+              {{ t('materialCatalog.unit') }}
+              <select v-model="editForm.unitKey">
+                <option
+                  v-for="unit in unitOptions"
+                  :key="unit.value"
+                  :value="unit.value"
+                >
+                  {{ unit.label }}
+                </option>
+              </select>
+            </label>
 
-          <strong>
-            {{
-              item.price === null
-                ? t('materialCatalog.noPriceConfigured')
-                : `${Number(item.price).toFixed(2)} SEK`
-            }}
-          </strong>
+            <label>
+              {{ t('materialCatalog.category') }}
+              <input
+                v-model="editForm.category"
+                type="text"
+                maxlength="100"
+                :placeholder="t('materialCatalog.categoryPlaceholder')"
+              />
+            </label>
 
-          <span :class="item.isActive ? 'active' : 'inactive'">
-            {{ item.isActive
-              ? t('materialCatalog.active')
-              : t('materialCatalog.inactive')
-            }}
-          </span>
-        </div>
+            <label>
+              {{ t('materialCatalog.globalPrice') }}
+              <input
+                v-model.number="editForm.price"
+                type="number"
+                min="0"
+                step="0.01"
+                :placeholder="t('materialCatalog.noPriceConfigured')"
+              />
+            </label>
 
-        <div class="catalog-item-actions">
-          <button type="button" @click="editItem(item)">
-            {{ t('materialCatalog.edit') }}
-          </button>
+            <label class="active-control">
+              <input
+                v-model="editForm.isActive"
+                type="checkbox"
+              />
+              {{ t('materialCatalog.active') }}
+            </label>
 
-          <button
-            type="button"
-            @click="toggleActive(item)"
-          >
-            {{ item.isActive
-              ? t('materialCatalog.deactivate')
-              : t('materialCatalog.activate')
-            }}
-          </button>
-        </div>
+            <small class="material-key">
+              {{ item.materialKey }}
+            </small>
+
+            <div class="form-actions">
+              <button
+                type="button"
+                :disabled="saving"
+                @click="saveEdit(item)"
+              >
+                {{ saving
+                  ? t('materialCatalog.saving')
+                  : t('materialCatalog.saveMaterial')
+                }}
+              </button>
+
+              <button
+                type="button"
+                :disabled="saving"
+                @click="cancelEdit"
+              >
+                {{ t('common.cancel') }}
+              </button>
+            </div>
+          </div>
+        </template>
+
+        <!-- Звичайний режим перегляду -->
+        <template v-else>
+          <div class="catalog-item-info">
+            <strong>{{ item.label }}</strong>
+
+            <small>
+              {{ item.materialKey }} · {{ item.unitKey }}
+            </small>
+
+            <small>
+              {{ item.category || t('materialCatalog.noCategory') }}
+            </small>
+
+            <strong>
+              {{
+                item.price === null
+                  ? t('materialCatalog.noPriceConfigured')
+                  : `${Number(item.price).toFixed(2)} SEK`
+              }}
+            </strong>
+
+            <span :class="item.isActive ? 'active' : 'inactive'">
+              {{ item.isActive
+                ? t('materialCatalog.active')
+                : t('materialCatalog.inactive')
+              }}
+            </span>
+          </div>
+
+          <div class="catalog-item-actions">
+            <button
+              type="button"
+              :disabled="saving || editingId !== null"
+              @click="startEdit(item)"
+            >
+              {{ t('materialCatalog.edit') }}
+            </button>
+
+            <button
+              type="button"
+              :disabled="saving || editingId !== null"
+              @click="toggleActive(item)"
+            >
+              {{ item.isActive
+                ? t('materialCatalog.deactivate')
+                : t('materialCatalog.activate')
+              }}
+            </button>
+          </div>
+        </template>
       </div>
     </div>
   </section>
@@ -408,6 +546,50 @@ onMounted(async () => {
 .inactive,
 .error {
   color: #dc2626;
+}
+.catalog-edit-form {
+  display: grid;
+  width: 100%;
+  gap: 12px;
+}
+
+.catalog-edit-form h3 {
+  margin: 0;
+}
+
+.catalog-edit-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13px;
+}
+
+.catalog-edit-form input,
+.catalog-edit-form select {
+  width: 100%;
+  min-height: 38px;
+  padding: 7px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+}
+
+.catalog-edit-form .active-control {
+  flex-direction: row;
+  align-items: center;
+}
+
+.catalog-edit-form .active-control input {
+  width: auto;
+  min-height: auto;
+}
+
+.catalog-item.is-editing {
+  align-items: stretch;
+}
+
+.material-key {
+  color: #64748b;
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 600px) {
