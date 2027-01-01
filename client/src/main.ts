@@ -92,11 +92,6 @@ console.log('[STARTUP] Before auth.initAuth');
 
 try {
   await auth.initAuth();
-  console.log('[STARTUP] Auth initialized:', {
-    isInitialized: auth.isInitialized,
-    isAuthenticated: auth.isAuthenticated,
-    user: auth.user,
-  });
 } catch (error) {
   console.error('[STARTUP] Auth initialization failed:', error);
 }
@@ -128,8 +123,6 @@ document.addEventListener('visibilitychange', () => {
   window.dispatchEvent(new Event('app:resume'));
 });
 
-console.log('[STARTUP] Before app.use(router)');
-
 app.use(router);
 
 app.config.errorHandler = (error,/* instance,*/ info) => {
@@ -140,12 +133,9 @@ app.config.warnHandler = (message,/* instance,*/ trace) => {
   console.warn('[VUE WARNING]', message, trace);
 };
 
-console.log('[STARTUP] Before app.mount');
 
 app.mount('#app');
-
-console.log('[STARTUP] After app.mount');
-
+/*
 router.isReady()
   .then(() => {
     console.log('[STARTUP] Router is ready:', {
@@ -156,4 +146,4 @@ router.isReady()
   })
   .catch((error) => {
     console.error('[STARTUP] Router initialization failed:', error);
-  });
+  });*/

@@ -55,33 +55,7 @@ const router = createRouter({
     {
       path: '/material-catalog',
       name: 'material-catalog',
-      //component: () => import('../pages/MaterialCatalogAdmin.vue'),
-      /*component: () => {
-        console.log('[ROUTE] MaterialCatalog import START');
-
-        return import('../pages/MaterialCatalogAdmin.vue')
-          .then((module) => {
-            console.log('[ROUTE] MaterialCatalog import SUCCESS');
-            return module;
-          })
-          .catch((error) => {
-            console.error('[ROUTE] MaterialCatalog import FAILED', error);
-            throw error;
-          });
-      },*/
-      component: () => {
-        console.log('[ROUTE] MaterialCatalog import START');
-
-        return import('../pages/MaterialCatalogAdmin.vue')
-          .then((module) => {
-            console.log('[ROUTE] MaterialCatalog import SUCCESS');
-            return module;
-          })
-          .catch((error) => {
-            console.error('[ROUTE] MaterialCatalog import FAILED', error);
-            throw error;
-          });
-      },
+      component: () => import('../pages/MaterialCatalogAdmin.vue'),
       meta: {
         requiresAuth: true,
         requiresAdmin: true,
@@ -90,7 +64,7 @@ const router = createRouter({
 
   ],
 })
-/*
+
 router.beforeEach(async (to) => {
   const auth = useAuthStore()
   if (!auth.isInitialized) {
@@ -107,7 +81,7 @@ router.beforeEach(async (to) => {
     return '/dashboard'
   }
   return true
-})*/
+})/*
 
 router.beforeEach(async (to, from) => {
   console.log('[ROUTER] beforeEach START', {
@@ -166,5 +140,5 @@ router.afterEach((to, from, failure) => {
 
 router.onError((error) => {
   console.error('[ROUTER] Navigation error:', error);
-});
+});*/
 export default router
