@@ -69,7 +69,19 @@ const router = createRouter({
             throw error;
           });
       },*/
-      component: () => import('../pages/MaterialCatalogTest.vue'),
+      component: () => {
+        console.log('[ROUTE TEST] Import START');
+
+        return import('../pages/MaterialCatalogTest.vue')
+          .then((module) => {
+            console.log('[ROUTE TEST] Import SUCCESS');
+            return module;
+          })
+          .catch((error) => {
+            console.error('[ROUTE TEST] Import FAILED', error);
+            throw error;
+          });
+      },
       meta: {
         requiresAuth: true,
         requiresAdmin: true,
