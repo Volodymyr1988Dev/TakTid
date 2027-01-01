@@ -64,7 +64,7 @@ const router = createRouter({
 
   ],
 })
-
+/*
 router.beforeEach(async (to) => {
   const auth = useAuthStore()
   if (!auth.isInitialized) {
@@ -81,6 +81,65 @@ router.beforeEach(async (to) => {
     return '/dashboard'
   }
   return true
-})
+})*/
+
+router.beforeEach(async (to, from) => {
+  console.log('[ROUTER] beforeEach START', {
+    to: to.fullPath,
+    from: from.fullPath,
+  });
+
+  const auth = useAuthStore();
+
+  console.log('[ROUTER] Auth state:', {
+    isInitialized: auth.isInitialized,
+    isAuthenticated: auth.isAuthenticated,
+    isAdmin: auth.user?.isAdmin,
+    user: auth.user,
+  });
+
+  if (!auth.isInitialized) {
+    console.log('[ROUTER] Before initAuth');
+
+    try {
+      await auth.initAuth();
+      console.log('[ROUTER] After initAuth');
+    } catch (error) {
+      console.error('[ROUTER] initAuth failed:', error);
+      return '/login';
+    }
+  }
+
+  if (to.meta.requiresAuth && !auth.isAuthenticated) {
+    console.log('[ROUTER] Redirect to login');
+    return '/login';
+  }
+
+  if (to.meta.guestOnly && auth.isAuthenticated) {
+    console.log('[ROUTER] Redirect to dashboard');
+    return '/dashboard';
+  }
+
+  if (to.meta.requiresAdmin && !auth.user?.isAdmin) {
+    console.log('[ROUTER] Redirect to dashboard: not admin');
+    return '/dashboard';
+  }
+
+  console.log('[ROUTER] beforeEach END', to.fullPath);
+
+  return true;
+});
+
+router.afterEach((to, from, failure) => {
+  console.log('[ROUTER] afterEach', {
+    to: to.fullPath,
+    from: from.fullPath,
+    failure,
+  });
+});
+
+router.onError((error) => {
+  console.error('[ROUTER] Navigation error:', error);
+});
 
 export default router
