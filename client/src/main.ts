@@ -132,20 +132,7 @@ console.log('[STARTUP] Before app.use(router)');
 
 app.use(router);
 
-console.log('[STARTUP] Before router.isReady');
-
-try {
-  await router.isReady();
-  console.log('[STARTUP] Router is ready:', {
-    route: router.currentRoute.value.fullPath,
-    name: router.currentRoute.value.name,
-    matched: router.currentRoute.value.matched.length,
-  });
-} catch (error) {
-  console.error('[STARTUP] Router initialization failed:', error);
-}
-
-app.config.errorHandler = (error, /*instance,*/ info) => {
+app.config.errorHandler = (error,/* instance,*/ info) => {
   console.error('[VUE ERROR]', error, info);
 };
 
@@ -159,4 +146,14 @@ app.mount('#app');
 
 console.log('[STARTUP] After app.mount');
 
-console.log('[STARTUP] App HTML:', document.querySelector('#app')?.innerHTML);
+router.isReady()
+  .then(() => {
+    console.log('[STARTUP] Router is ready:', {
+      route: router.currentRoute.value.fullPath,
+      name: router.currentRoute.value.name,
+      matched: router.currentRoute.value.matched.length,
+    });
+  })
+  .catch((error) => {
+    console.error('[STARTUP] Router initialization failed:', error);
+  });
