@@ -70,15 +70,15 @@ const router = createRouter({
           });
       },*/
       component: () => {
-        console.log('[ROUTE TEST] Import START');
+        console.log('[ROUTE] MaterialCatalog import START');
 
-        return import('../pages/MaterialCatalogTest.vue')
+        return import('../pages/MaterialCatalogAdmin.vue')
           .then((module) => {
-            console.log('[ROUTE TEST] Import SUCCESS');
+            console.log('[ROUTE] MaterialCatalog import SUCCESS');
             return module;
           })
           .catch((error) => {
-            console.error('[ROUTE TEST] Import FAILED', error);
+            console.error('[ROUTE] MaterialCatalog import FAILED', error);
             throw error;
           });
       },
@@ -167,16 +167,4 @@ router.afterEach((to, from, failure) => {
 router.onError((error) => {
   console.error('[ROUTER] Navigation error:', error);
 });
-router.afterEach((to, from, failure) => {
-  console.log('[ROUTER] afterEach', {
-    to: to.fullPath,
-    from: from.fullPath,
-    failure,
-  });
-});
-
-router.onError((error) => {
-  console.error('[ROUTER] onError', error);
-});
-
 export default router
