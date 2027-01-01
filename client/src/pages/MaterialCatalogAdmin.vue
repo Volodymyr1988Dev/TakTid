@@ -77,6 +77,12 @@ function startEdit(item: AdminMaterialCatalogItem) {
 
 function cancelEdit() {
   editingId.value = null;
+  editForm.label = '';
+  editForm.unitKey = 'units.piece';
+  editForm.category = '';
+  editForm.price = null;
+  editForm.isActive = true;
+  editForm.sortOrder = 0;
 }
 
 function toggleCreateForm() {
@@ -579,7 +585,7 @@ onMounted(async () => {
   min-height: 42px;
   padding: 9px 16px;
   color: #ffffff;
-  background: #526b5b;
+  background: #2563eb; /*#526b5b;*/
   border-radius: 9px;
   font-weight: 600;
   white-space: nowrap;
@@ -591,7 +597,7 @@ onMounted(async () => {
 }
 
 .add-button:hover:not(:disabled) {
-  background: #405747;
+  background: #1d4ed8;
 }
 
 /* Форма */
@@ -759,14 +765,21 @@ onMounted(async () => {
 .form-actions button[type='submit'],
 .catalog-item-actions button:first-child {
   color: #ffffff;
-  background: #526b5b;
+  background: #2563eb; /*#526b5b;*/
 }
 
 .form-actions button[type='submit']:hover:not(:disabled),
 .catalog-item-actions button:first-child:hover:not(:disabled) {
-  background: #405747;
+  background: #1d4ed8;
+}
+.catalog-admin button:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
+.catalog-admin button:focus-visible {
+  outline: 3px solid rgb(37 99 235 / 25%);
+  outline-offset: 2px;
+}
 .secondary-button {
   color: #57534e;
   background: #eeeae3;

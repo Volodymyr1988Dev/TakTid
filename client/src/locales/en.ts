@@ -411,5 +411,7 @@ photos: {
     manageCatalog: 'Manage materials and prices',
     statusUpdated: 'Updated',
     calculating: 'Calculating...',
+    description: 'Manage materials, units and prices',
+    empty: 'The catalog is empty, please add materials to list',
   },
 }

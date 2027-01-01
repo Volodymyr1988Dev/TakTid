@@ -408,6 +408,8 @@ export default {
     totalPriceError: 'Kunde inte beräkna totalt materialpris',
     manageCatalog: 'Hantera material och priser',
     calculating: 'Beräknar...',
+    description: 'Hantera material, enheter och priser',
+    empty: 'Katalogen är tom, vänligen lägg till material i listan',
   },
 
 }
