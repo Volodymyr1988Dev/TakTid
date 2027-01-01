@@ -16,6 +16,7 @@ const router = useRouter();
 const { t } = useI18n();
 const catalogStore = useMaterialCatalogStore();
 const toast = useToast();
+const showCreateForm = ref(false);
 
 const editingId = ref<string | null>(null);
 const saving = ref(false);
@@ -63,8 +64,9 @@ function resetForm() {
 }
 
 function startEdit(item: AdminMaterialCatalogItem) {
+  showCreateForm.value = false;
+  resetForm();
   editingId.value = item.id;
-
   editForm.label = item.label;
   editForm.unitKey = item.unitKey;
   editForm.category = item.category ?? '';
@@ -75,6 +77,23 @@ function startEdit(item: AdminMaterialCatalogItem) {
 
 function cancelEdit() {
   editingId.value = null;
+}
+
+function toggleCreateForm() {
+  if (editingId.value !== null || saving.value) return;
+
+  if (showCreateForm.value) {
+    cancelCreate();
+    return;
+  }
+
+  resetForm();
+  showCreateForm.value = true;
+}
+
+function cancelCreate() {
+  resetForm();
+  showCreateForm.value = false;
 }
 
 function goBack() {
@@ -120,6 +139,7 @@ async function save() {
     await catalogStore.create(payload);
 
     resetForm();
+    showCreateForm.value = false;
     toast.success(t('materialCatalog.saved'));
   } catch (error: any) {
     const message =
@@ -204,19 +224,47 @@ onMounted(async () => {
 
 <template>
   <section class="catalog-admin">
-    <h2>{{ t('materialCatalog.title') }}</h2>
-    <button type="button" @click="goBack">
-      {{ t('common.back') }}
-    </button>
+    <!-- Заголовок сторінки та навігація -->
+    <header class="catalog-header">
+      <button
+        type="button"
+        class="back-button"
+        @click="goBack"
+      >
+        <span class="back-arrow" aria-hidden="true">←</span>
+        {{ t('common.back') }}
+      </button>
 
-    <form 
-      ref="catalogFormRef"
-      class="catalog-form" 
+      <div class="catalog-heading">
+        <h2>{{ t('materialCatalog.title') }}</h2>
+        <p>{{ t('materialCatalog.description') }}</p>
+      </div>
+
+      <button
+        type="button"
+        class="add-button"
+        :disabled="saving || editingId !== null"
+        :aria-expanded="showCreateForm"
+        @click="toggleCreateForm"
+      >
+        <span aria-hidden="true">
+          {{ showCreateForm ? '−' : '+' }}
+        </span>
+        {{
+          showCreateForm
+            ? t('common.cancel')
+            : t('materialCatalog.addMaterial')
+        }}
+      </button>
+    </header>
+
+    <!-- Форма створення матеріалу -->
+    <form
+      v-if="showCreateForm"
+      class="catalog-form"
       @submit.prevent="save"
     >
-      <h3>
-        {{ editingId ? t('materialCatalog.editMaterial') : t('materialCatalog.addMaterial') }}
-      </h3>
+      <h3>{{ t('materialCatalog.addMaterial') }}</h3>
 
       <label>
         {{ t('materialCatalog.materialName') }}
@@ -261,16 +309,6 @@ onMounted(async () => {
           :placeholder="t('materialCatalog.noPriceConfigured')"
         />
       </label>
-      <!--
-      <label>
-        {{ t('materialCatalog.sortOrder') }}
-        <input
-          v-model.number="form.sortOrder"
-          type="number"
-          min="0"
-          step="1"
-        />
-      </label>-->
 
       <label class="active-control">
         <input
@@ -279,31 +317,40 @@ onMounted(async () => {
         />
         {{ t('materialCatalog.active') }}
       </label>
-      <!--
-      <p v-if="errorMessage" class="error">
-        {{ errorMessage }}
-      </p>-->
 
       <div class="form-actions">
-        <button type="submit" :disabled="saving">
-          {{ saving ? t('materialCatalog.saving') : t('materialCatalog.saveMaterial') }}
+        <button
+          type="submit"
+          :disabled="saving"
+        >
+          {{
+            saving
+              ? t('materialCatalog.saving')
+              : t('materialCatalog.saveMaterial')
+          }}
         </button>
 
         <button
-          v-if="editingId"
           type="button"
-          @click="resetForm"
+          class="secondary-button"
+          :disabled="saving"
+          @click="cancelCreate"
         >
           {{ t('common.cancel') }}
         </button>
       </div>
     </form>
 
-    <div v-if="catalogStore.isAdminLoading">
+    <!-- Завантаження каталогу -->
+    <div v-if="catalogStore.isAdminLoading" class="catalog-loading">
       {{ t('materialCatalog.loading') }}
     </div>
 
-    <div v-else class="catalog-list">
+    <!-- Список матеріалів -->
+    <div
+      v-else
+      class="catalog-list"
+    >
       <div
         v-for="item in catalogStore.adminItems"
         :key="item.id"
@@ -367,6 +414,7 @@ onMounted(async () => {
               {{ t('materialCatalog.active') }}
             </label>
 
+            <!-- Ключ залишається незмінним -->
             <small class="material-key">
               {{ item.materialKey }}
             </small>
@@ -377,14 +425,16 @@ onMounted(async () => {
                 :disabled="saving"
                 @click="saveEdit(item)"
               >
-                {{ saving
-                  ? t('materialCatalog.saving')
-                  : t('materialCatalog.saveMaterial')
+                {{
+                  saving
+                    ? t('materialCatalog.saving')
+                    : t('materialCatalog.saveMaterial')
                 }}
               </button>
 
               <button
                 type="button"
+                class="secondary-button"
                 :disabled="saving"
                 @click="cancelEdit"
               >
@@ -397,7 +447,7 @@ onMounted(async () => {
         <!-- Звичайний режим перегляду -->
         <template v-else>
           <div class="catalog-item-info">
-            <strong>{{ item.label }}</strong>
+            <strong class="material-name">{{ item.label }}</strong>
 
             <small>
               {{ item.materialKey }} · {{ item.unitKey }}
@@ -407,7 +457,7 @@ onMounted(async () => {
               {{ item.category || t('materialCatalog.noCategory') }}
             </small>
 
-            <strong>
+            <strong class="material-price">
               {{
                 item.price === null
                   ? t('materialCatalog.noPriceConfigured')
@@ -416,9 +466,10 @@ onMounted(async () => {
             </strong>
 
             <span :class="item.isActive ? 'active' : 'inactive'">
-              {{ item.isActive
-                ? t('materialCatalog.active')
-                : t('materialCatalog.inactive')
+              {{
+                item.isActive
+                  ? t('materialCatalog.active')
+                  : t('materialCatalog.inactive')
               }}
             </span>
           </div>
@@ -434,17 +485,26 @@ onMounted(async () => {
 
             <button
               type="button"
+              class="secondary-button"
               :disabled="saving || editingId !== null"
               @click="toggleActive(item)"
             >
-              {{ item.isActive
-                ? t('materialCatalog.deactivate')
-                : t('materialCatalog.activate')
+              {{
+                item.isActive
+                  ? t('materialCatalog.deactivate')
+                  : t('materialCatalog.activate')
               }}
             </button>
           </div>
         </template>
       </div>
+
+      <p
+        v-if="!catalogStore.adminItems.length"
+        class="catalog-empty"
+      >
+        {{ t('materialCatalog.empty') }}
+      </p>
     </div>
   </section>
 </template>
@@ -453,149 +513,345 @@ onMounted(async () => {
 .catalog-admin {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 12px;
-}
-
-.catalog-form {
-  display: grid;
-  gap: 12px;
+  gap: 20px;
   padding: 16px;
-  border: 1px solid #d1d5db;
-  border-radius: 10px;
-  scroll-margin-top: 20px;
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
 }
 
-.catalog-form label {
+/* Заголовок */
+.catalog-header {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 18px;
+}
+
+.catalog-heading {
+  min-width: 0;
+}
+
+.catalog-heading h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.catalog-heading p {
+  margin: 6px 0 0;
+  color: #78716c;
+  font-size: 14px;
+}
+
+/* Кнопка назад */
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 14px;
+  color: #57534e;
+  background: #f5f2ed;
+  border: 1px solid #e7e1d8 !important;
+  border-radius: 9px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.back-arrow {
+  font-size: 20px;
+  line-height: 1;
+  transition: transform 0.2s ease;
+}
+
+.back-button:hover .back-arrow {
+  transform: translateX(-3px);
+}
+
+/* Кнопка додавання */
+.add-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 9px 16px;
+  color: #ffffff;
+  background: #526b5b;
+  border-radius: 9px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.add-button span {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.add-button:hover:not(:disabled) {
+  background: #405747;
+}
+
+/* Форма */
+.catalog-form,
+.catalog-edit-form {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  background: #faf8f4;
+  border: 1px solid #e8e1d7;
+  border-radius: 12px;
+}
+
+.catalog-form h3,
+.catalog-edit-form h3 {
+  margin: 0 0 4px;
+  color: #292524;
+  font-size: 18px;
+}
+
+.catalog-form label,
+.catalog-edit-form label {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
+  color: #44403c;
   font-size: 13px;
+  font-weight: 500;
 }
 
 .catalog-form input,
-.catalog-form select {
+.catalog-form select,
+.catalog-edit-form input,
+.catalog-edit-form select {
+  box-sizing: border-box;
   width: 100%;
-  min-height: 38px;
-  padding: 7px;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
+  min-height: 40px;
+  padding: 8px 10px;
+  color: #292524;
+  background: #ffffff;
+  border: 1px solid #d6d3d1;
+  border-radius: 7px;
+  font: inherit;
 }
 
-.catalog-form .active-control {
+.catalog-form input:focus,
+.catalog-form select:focus,
+.catalog-edit-form input:focus,
+.catalog-edit-form select:focus {
+  outline: none;
+  border-color: #8a9b8d;
+  box-shadow: 0 0 0 3px rgb(138 155 141 / 15%);
+}
+
+.catalog-form .active-control,
+.catalog-edit-form .active-control {
   flex-direction: row;
   align-items: center;
+  gap: 9px;
 }
 
 .active-control input {
   width: auto;
   min-height: auto;
+  accent-color: #526b5b;
 }
 
-.form-actions,
-.catalog-item-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.catalog-admin button {
-  padding: 8px 12px;
-  border: 0;
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-.catalog-admin button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
+/* Картки */
 .catalog-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }
 
 .catalog-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  padding: 12px;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
+  gap: 14px;
+  min-width: 0;
+  padding: 16px;
+  background: #f8f6f1;
+  border: 1px solid #e9e3d9;
+  border-radius: 11px;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.catalog-item:hover {
+  background: #f5f1e9;
+  border-color: #dcd3c5;
+}
+
+.catalog-item.is-editing {
+  grid-column: 1 / -1;
+  align-items: stretch;
+  background: #fbf9f5;
+  border-color: #a7b5a8;
+  box-shadow: 0 0 0 2px rgb(138 155 141 / 10%);
 }
 
 .catalog-item-info {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
   min-width: 0;
 }
 
-.catalog-item-info small {
-  color: #64748b;
+.material-name {
+  color: #292524;
+  font-size: 15px;
+}
+
+.catalog-item-info small,
+.material-key {
+  color: #78716c;
+  font-size: 12px;
   overflow-wrap: anywhere;
+}
+
+.material-price {
+  margin-top: 3px;
+  color: #44403c;
 }
 
 .active {
-  color: #15803d;
-}
-
-.inactive,
-.error {
-  color: #dc2626;
-}
-.catalog-edit-form {
-  display: grid;
-  width: 100%;
-  gap: 12px;
-}
-
-.catalog-edit-form h3 {
-  margin: 0;
-}
-
-.catalog-edit-form label {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
+  color: #3f7352;
   font-size: 13px;
+  font-weight: 600;
 }
 
-.catalog-edit-form input,
-.catalog-edit-form select {
-  width: 100%;
-  min-height: 38px;
-  padding: 7px;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
+.inactive {
+  color: #b4534b;
+  font-size: 13px;
+  font-weight: 600;
 }
 
-.catalog-edit-form .active-control {
-  flex-direction: row;
+/* Кнопки */
+.form-actions,
+.catalog-item-actions {
+  display: flex;
   align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
-.catalog-edit-form .active-control input {
-  width: auto;
-  min-height: auto;
+.catalog-admin button {
+  padding: 9px 13px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    opacity 0.2s ease;
 }
 
-.catalog-item.is-editing {
-  align-items: stretch;
+.catalog-admin button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
-.material-key {
-  color: #64748b;
-  overflow-wrap: anywhere;
+.form-actions button[type='submit'],
+.catalog-item-actions button:first-child {
+  color: #ffffff;
+  background: #526b5b;
 }
 
-@media (max-width: 600px) {
+.form-actions button[type='submit']:hover:not(:disabled),
+.catalog-item-actions button:first-child:hover:not(:disabled) {
+  background: #405747;
+}
+
+.secondary-button {
+  color: #57534e;
+  background: #eeeae3;
+  border-color: #e2dbd0 !important;
+}
+
+.secondary-button:hover:not(:disabled) {
+  background: #e5dfd5;
+}
+
+.catalog-empty,
+.catalog-loading {
+  padding: 20px;
+  color: #78716c;
+  text-align: center;
+}
+
+/* Мобільні пристрої */
+@media (max-width: 700px) {
+  .catalog-admin {
+    padding: 12px;
+    gap: 16px;
+  }
+
+  .catalog-header {
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+  }
+
+  .catalog-heading {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .back-button {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+  }
+
+  .add-button {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .catalog-heading h2 {
+    font-size: 21px;
+  }
+
+  .catalog-list {
+    grid-template-columns: 1fr;
+  }
+
   .catalog-item {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .catalog-item-actions {
+    width: 100%;
+  }
+
+  .catalog-item-actions button {
+    flex: 1;
+  }
+
+  .catalog-form,
+  .catalog-edit-form {
+    padding: 14px;
+  }
+}
+
+@media (max-width: 380px) {
+  .back-button,
+  .add-button {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+
+  .catalog-item-actions {
+    flex-direction: column;
+  }
+
+  .catalog-item-actions button {
+    width: 100%;
   }
 }
 </style>
