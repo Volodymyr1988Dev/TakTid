@@ -56,7 +56,7 @@ const router = createRouter({
       path: '/material-catalog',
       name: 'material-catalog',
       //component: () => import('../pages/MaterialCatalogAdmin.vue'),
-      component: () => {
+      /*component: () => {
         console.log('[ROUTE] MaterialCatalog import START');
 
         return import('../pages/MaterialCatalogAdmin.vue')
@@ -68,7 +68,8 @@ const router = createRouter({
             console.error('[ROUTE] MaterialCatalog import FAILED', error);
             throw error;
           });
-      },
+      },*/
+      component: () => import('../pages/MaterialCatalogTest.vue'),
       meta: {
         requiresAuth: true,
         requiresAdmin: true,
