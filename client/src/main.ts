@@ -32,11 +32,9 @@ const pinia = createPinia();
 
 
 app.use(pinia);
-//await setLanguage(i18n.global.locale.value)
 
 app.use(i18n)
 await initLanguage()
-//const auth = useAuthStore()
 
 app.use(PrimeVue, {
     theme: {
@@ -46,6 +44,8 @@ app.use(PrimeVue, {
         }
     }
 })
+
+/*
 const auth = useAuthStore();
 
 await auth.initAuth();
@@ -83,39 +83,80 @@ document.addEventListener(
 )
 
 app.use(router);
-/*
-let hiddenAt: number | null = null
-
-document.addEventListener('visibilitychange', async () => {
-  if (document.visibilityState === 'hidden') {
-    hiddenAt = Date.now()
-    return
-  }
-
-  if (document.visibilityState !== 'visible') return
-  if (hiddenAt === null) return
-
-  const hiddenDuration = Date.now() - hiddenAt
-  hiddenAt = null
-
-  if (hiddenDuration < 2 * 60 * 1000) return
-
-  window.dispatchEvent(new Event('app:resume'))
-})*/
-/*
-document.addEventListener("visibilitychange", async () => {
-  if (document.visibilityState === "visible") {
-    try {
-      await auth.initAuth(true)
-      if (auth.isAuthenticated) {
-        window.dispatchEvent(new Event('app:resume'))
-      } else if (router.currentRoute.value.meta.requiresAuth) {
-        await router.replace('/login')
-      }
-    } catch {
-      console.log("Session restore failed")
-    }
-  }
-})*/
 await router.isReady()
-app.mount('#app')
+app.mount('#app')*/
+
+const auth = useAuthStore();
+
+console.log('[STARTUP] Before auth.initAuth');
+
+try {
+  await auth.initAuth();
+  console.log('[STARTUP] Auth initialized:', {
+    isInitialized: auth.isInitialized,
+    isAuthenticated: auth.isAuthenticated,
+    user: auth.user,
+  });
+} catch (error) {
+  console.error('[STARTUP] Auth initialization failed:', error);
+}
+
+const APP_RESUME_THRESHOLD = 2 * 60 * 1000;
+
+let hiddenAt: number | null = null;
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') {
+    hiddenAt = Date.now();
+    return;
+  }
+
+  if (
+    document.visibilityState !== 'visible' ||
+    hiddenAt === null
+  ) {
+    return;
+  }
+
+  const hiddenDuration = Date.now() - hiddenAt;
+  hiddenAt = null;
+
+  if (hiddenDuration < APP_RESUME_THRESHOLD) {
+    return;
+  }
+
+  window.dispatchEvent(new Event('app:resume'));
+});
+
+console.log('[STARTUP] Before app.use(router)');
+
+app.use(router);
+
+console.log('[STARTUP] Before router.isReady');
+
+try {
+  await router.isReady();
+  console.log('[STARTUP] Router is ready:', {
+    route: router.currentRoute.value.fullPath,
+    name: router.currentRoute.value.name,
+    matched: router.currentRoute.value.matched.length,
+  });
+} catch (error) {
+  console.error('[STARTUP] Router initialization failed:', error);
+}
+
+app.config.errorHandler = (error, /*instance,*/ info) => {
+  console.error('[VUE ERROR]', error, info);
+};
+
+app.config.warnHandler = (message,/* instance,*/ trace) => {
+  console.warn('[VUE WARNING]', message, trace);
+};
+
+console.log('[STARTUP] Before app.mount');
+
+app.mount('#app');
+
+console.log('[STARTUP] After app.mount');
+
+console.log('[STARTUP] App HTML:', document.querySelector('#app')?.innerHTML);

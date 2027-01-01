@@ -411,6 +411,8 @@ export default {
     totalPriceError: 'Nu s-a putut calcula prețul total al materialelor',
     manageCatalog: 'Gestionează materialele și prețurile',
     calculating: 'Se calculează...',
+    description: 'Gestionează materialele, unitățile și prețurile',
+    empty: 'Catalogul este gol, vă rugăm să adăugați materiale în listă',
   },
 
 }
