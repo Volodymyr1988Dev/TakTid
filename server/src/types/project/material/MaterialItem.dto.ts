@@ -19,14 +19,6 @@ export class MaterialItemDto {
   @Min(0)
   quantity!: number | null;
 
- /* @IsOptional()
-  @IsNumber({
-    allowNaN: false,
-    allowInfinity: false,
-  })
-  @Min(0)
-  price!: number | null;*/
-
   @IsOptional()
   @IsString()
   @MaxLength(1000)
