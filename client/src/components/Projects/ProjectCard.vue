@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted, onBeforeUnmount } from 'vue'
 //import { useProjectStore } from '../../stores/project.store';
 import type { Project } from '../../types/Project.dto'
 import { useI18n } from 'vue-i18n'
@@ -18,17 +18,45 @@ const emit = defineEmits<{
 
 const openMenu = ref(false)
 //const projectStore = useProjectStore()
+const menuContainer = ref<HTMLElement | null>(null)
 function toggleMenu(e: MouseEvent) {
   e.stopPropagation()
   openMenu.value = !openMenu.value
 }
 
+function closeMenuOnOutsideClick(e: PointerEvent) {
+  const target = e.target as Node
+
+  if (
+    menuContainer.value &&
+    !menuContainer.value.contains(target)
+  ) {
+    openMenu.value = false
+  }
+}
+function handleEscape(e: KeyboardEvent) {
+  if (e.key === 'Escape') {
+    openMenu.value = false
+  }
+}
+
+
 async function confirmDelete(e: MouseEvent) {
   e.stopPropagation()
   if (!confirm(t('project.confirmDelete'))) return
   //await projectStore.removeProject(props.project.id)
+  openMenu.value = false
   emit('deleted', props.project.id)
 }
+onMounted(() => {
+  document.addEventListener('pointerdown', closeMenuOnOutsideClick)
+  document.addEventListener('keydown', handleEscape)
+})
+
+onBeforeUnmount(() => {
+  document.removeEventListener('pointerdown', closeMenuOnOutsideClick)
+  document.removeEventListener('keydown', handleEscape)
+})
 </script>
 <!--
 <template>
@@ -81,26 +109,36 @@ async function confirmDelete(e: MouseEvent) {
       </span>
     </div>
 
-    <button
+    <div
       v-if="isAdmin"
-      class="project-settings"
-      type="button"
-      aria-label="Project settings"
-      @click="toggleMenu"
+      ref="menuContainer"
+      class="project-menu-container"
     >
-      ⋮
-    </button>
+      <button
+        class="project-settings"
+        type="button"
+        aria-label="Project settings"
+        :aria-expanded="openMenu"
+        @click="toggleMenu"
+      >
+        ⋮
+      </button>
 
-    <ul
-      v-if="openMenu"
-      class="menu"
-      @click.stop
-    >
-      <li>{{ t('project.info') }}</li>
-      <li class="danger" @click="confirmDelete">
-        {{ t('common.delete') }}
-      </li>
-    </ul>
+      <ul
+        v-if="openMenu"
+        class="menu"
+        @click.stop
+      >
+        <li>{{ t('project.info') }}</li>
+
+        <li
+          class="danger"
+          @click="confirmDelete"
+        >
+          {{ t('common.delete') }}
+        </li>
+      </ul>
+    </div>
   </div>
 </template>
 
@@ -111,89 +149,89 @@ async function confirmDelete(e: MouseEvent) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
 
-  min-height: 62px;
-  padding: 12px 14px;
+  padding: 7px 10px;
   box-sizing: border-box;
 
   background: #fff;
   border: 1px solid #e5e7eb;
-  border-radius: 12px;
+  border-radius: 10px;
 
-  box-shadow: 0 2px 7px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.035);
 
   cursor: pointer;
 
   transition:
     border-color 0.2s ease,
-    box-shadow 0.2s ease,
-    transform 0.15s ease;
+    box-shadow 0.2s ease;
 }
 
 .project-card:hover {
   border-color: #bfdbfe;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.07);
-}
-
-.project-card:active {
-  transform: scale(0.995);
+  box-shadow: 0 3px 9px rgba(15, 23, 42, 0.06);
 }
 
 .project-info {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: 5px;
 
   flex: 1;
   min-width: 0;
 
-  line-height: 1.5;
+  line-height: 1.45;
 }
 
 .project-city {
   color: #1e293b;
   font-size: 14px;
   font-weight: 700;
-
   overflow-wrap: anywhere;
 }
 
 .project-arrow {
   flex-shrink: 0;
   color: #2563eb;
-  font-size: 12px;
+  font-size: 11px;
 }
 
 .project-address {
+  min-width: 0;
+
   color: #64748b;
   font-size: 14px;
 
-  min-width: 0;
   overflow-wrap: anywhere;
   word-break: normal;
 }
 
-/* Кнопка налаштувань */
+/* Контейнер кнопки та меню */
+
+.project-menu-container {
+  position: relative;
+  flex-shrink: 0;
+  align-self: center;
+}
 
 .project-settings {
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
 
-  width: 34px;
-  height: 34px;
-  margin-left: 4px;
+  width: 30px;
+  height: 30px;
 
   border: none;
-  border-radius: 8px;
+  border-radius: 7px;
 
   background: transparent;
   color: #64748b;
 
-  font-size: 24px;
+  font-size: 23px;
+  line-height: 1;
+
   cursor: pointer;
 }
 
@@ -202,30 +240,31 @@ async function confirmDelete(e: MouseEvent) {
   color: #1e293b;
 }
 
-/* Меню */
+/* Меню безпосередньо під трьома крапками */
 
 .menu {
   position: absolute;
-  z-index: 5;
-  top: calc(100% - 2px);
-  right: 10px;
+  z-index: 20;
+
+  top: calc(100% + 5px);
+  right: 0;
 
   min-width: 150px;
   margin: 0;
-  padding: 6px;
+  padding: 5px;
 
   list-style: none;
 
   background: #fff;
   border: 1px solid #e5e7eb;
-  border-radius: 10px;
+  border-radius: 9px;
 
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.14);
 }
 
 .menu li {
-  padding: 10px 12px;
-  border-radius: 7px;
+  padding: 9px 11px;
+  border-radius: 6px;
 
   font-size: 14px;
   cursor: pointer;
