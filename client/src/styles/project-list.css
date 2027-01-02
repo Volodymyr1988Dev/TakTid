@@ -1,7 +1,7 @@
 .projects {
   padding: 20px;
   background: #f5f6f8;
-  min-height: 100vh;
+  min-height: 100%/*vh*/;
   box-sizing: border-box;
 }
 
@@ -10,12 +10,12 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 
-.projects-heading h2 {
+.projects-title {
   margin: 0;
-  color: #111827;
+  color: #1e293b;
   font-size: 22px;
   font-weight: 700;
 }
@@ -33,28 +33,29 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
-  min-height: 44px;
-  padding: 0 18px;
-  border: 1px solid #dbe3ee;
-  border-radius: 12px;
-  background: #fff;
-  color: #1e293b;
-  font-size: 14px;
-  font-weight: 650;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 13px;
+  border: none ;/*1px solid #dbe3ee;*/
+  border-radius: 9px;
+  background: #2563eb;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+  white-space: nowrap;
+  box-shadow: 0 2px 5px rgba(37, 99, 235, 0.18);
   transition:
     background 0.2s ease,
-    border-color 0.2s ease,
-    transform 0.2s ease,
+    /*border-color 0.2s ease,*/
+    transform 0.15s ease,
     box-shadow 0.2s ease;
 }
 
 .add-project:hover {
-  background: #eef4ff;
-  border-color: #b8c9e5;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+  background: #1d4ed8;
+  /*border-color: #b8c9e5;*/
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
 }
 
 .add-project:active {
@@ -62,22 +63,24 @@
 }
 
 .add-icon {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 23px;
-  height: 23px;
+  width: 19px;
+  height: 19px;
+  /*
   border-radius: 7px;
   background: #2563eb;
-  color: #fff;
+  color: #fff;*/
   font-size: 19px;
   line-height: 1;
+  font-weight: 400;
 }
 
 .grid {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .project-list-scroll {
@@ -87,7 +90,7 @@
 }
 
 
-
+/*
 .project-card {
   display: flex;
   justify-content: space-between;
@@ -132,23 +135,30 @@
   max-height: 400px;
   overflow-y: auto;
 }
-
+*/
 @media (max-width: 600px) {
   .projects {
     padding: 14px;
   }
 
   .projects-header {
-    align-items: stretch;
+    align-items: flex-start;
+    /*align-items: stretch;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
+    margin-bottom: 14px;*/
+  }
+
+  .projects-title {
+    font-size: 18px;
   }
 
   .add-project {
-    width: 100%;
+    gap: 4px;
+    padding: 0 8px;
   }
-
+/*
   .project-list-scroll {
     max-height: none;
-  }
+  }*/
 }

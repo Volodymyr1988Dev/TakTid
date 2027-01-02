@@ -66,19 +66,19 @@ async function confirmDelete(e: MouseEvent) {
 </template>-->
 
 <template>
-  <div
-    class="project-card"
-    @click="emit('select', project)"
-  >
-    <div class="project-content">
-      <div class="project-location">
-        <span class="location-icon">⌖</span>
+  <div class="project-card" @click="emit('select', project)">
+    <div class="project-info">
+      <strong class="project-city">
+        {{ project.city }}
+      </strong>
 
-        <div class="project-text">
-          <strong>{{ project.city }}</strong>
-          <span>{{ project.address }}</span>
-        </div>
-      </div>
+      <span class="project-arrow" aria-hidden="true">
+        ➤
+      </span>
+
+      <span class="project-address">
+        {{ project.address }}
+      </span>
     </div>
 
     <button
@@ -97,11 +97,7 @@ async function confirmDelete(e: MouseEvent) {
       @click.stop
     >
       <li>{{ t('project.info') }}</li>
-
-      <li
-        class="danger"
-        @click="confirmDelete"
-      >
+      <li class="danger" @click="confirmDelete">
         {{ t('common.delete') }}
       </li>
     </ul>
@@ -111,87 +107,93 @@ async function confirmDelete(e: MouseEvent) {
 <style scoped>
 .project-card {
   position: relative;
+
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 76px;
+  gap: 10px;
+
+  min-height: 62px;
   padding: 12px 14px;
+  box-sizing: border-box;
+
   background: #fff;
   border: 1px solid #e5e7eb;
-  border-radius: 15px;
-  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+  border-radius: 12px;
+
+  box-shadow: 0 2px 7px rgba(15, 23, 42, 0.04);
+
   cursor: pointer;
+
   transition:
-    transform 0.15s ease,
-    box-shadow 0.15s ease,
-    border-color 0.15s ease;
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.15s ease;
 }
 
 .project-card:hover {
-  border-color: #cbd5e1;
-  box-shadow: 0 5px 15px rgba(15, 23, 42, 0.08);
+  border-color: #bfdbfe;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.07);
 }
 
 .project-card:active {
-  transform: scale(0.99);
+  transform: scale(0.995);
 }
 
-.project-content {
-  min-width: 0;
+.project-info {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+
   flex: 1;
-}
-
-.project-location {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.location-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
-  background: #eff6ff;
-  color: #2563eb;
-  font-size: 23px;
-}
-
-.project-text {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
   min-width: 0;
+
+  line-height: 1.5;
 }
 
-.project-text strong {
+.project-city {
   color: #1e293b;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
-}
 
-.project-text span {
-  color: #64748b;
-  font-size: 13px;
   overflow-wrap: anywhere;
 }
+
+.project-arrow {
+  flex-shrink: 0;
+  color: #2563eb;
+  font-size: 12px;
+}
+
+.project-address {
+  color: #64748b;
+  font-size: 14px;
+
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+/* Кнопка налаштувань */
 
 .project-settings {
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 36px;
-  height: 36px;
-  margin-left: 8px;
+
+  width: 34px;
+  height: 34px;
+  margin-left: 4px;
+
   border: none;
-  border-radius: 9px;
+  border-radius: 8px;
+
   background: transparent;
   color: #64748b;
-  font-size: 25px;
+
+  font-size: 24px;
   cursor: pointer;
 }
 
@@ -200,24 +202,31 @@ async function confirmDelete(e: MouseEvent) {
   color: #1e293b;
 }
 
+/* Меню */
+
 .menu {
   position: absolute;
   z-index: 5;
-  top: 55px;
+  top: calc(100% - 2px);
   right: 10px;
+
   min-width: 150px;
   margin: 0;
   padding: 6px;
+
   list-style: none;
+
   background: #fff;
   border: 1px solid #e5e7eb;
   border-radius: 10px;
+
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
 }
 
 .menu li {
   padding: 10px 12px;
   border-radius: 7px;
+
   font-size: 14px;
   cursor: pointer;
 }

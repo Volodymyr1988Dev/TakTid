@@ -75,9 +75,9 @@ function onProjectCreated(project: Project) {
 <template>
   <div class="projects">
     <div class="projects-header">
-      <div class="projects-heading">
-        <h2>{{ t('project.title') }}</h2>
-      </div>
+      <h2 class="projects-title">
+        {{ t('project.title') }}
+      </h2>
 
       <button
         v-if="canCreateProject"

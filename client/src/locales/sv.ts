@@ -84,6 +84,8 @@ export default {
     duration: "Varaktighet",
     calendarDays: "kalenderdagar",
     inProgress: "Pågår",
+    fillRequiredFields: 'Vänligen fyll i alla obligatoriska fält',
+    createError: 'Kunde inte skapa projektet. Försök igen.',
   },
 
   auth: {

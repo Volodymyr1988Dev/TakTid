@@ -80,11 +80,13 @@ export default {
     changeExtraHourPrice: 'Change price per extra hour',
     saveExtraHourPrice: 'Save price per extra hour',
     noProject: 'No projects found',
-    startDate: "Start date",
-    endDate: "End date",
-    duration: "Duration",
-    calendarDays: "calendar days",
-    inProgress: "In progress",
+    startDate: 'Start date',
+    endDate: 'End date',
+    duration: 'Duration',
+    calendarDays: 'calendar days',
+    inProgress: 'In progress',
+    fillRequiredFields: 'Please fill in all required fields',
+    createError: 'Failed to create project. Please try again.',
   },
 
   auth: {
