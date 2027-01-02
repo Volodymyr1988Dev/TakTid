@@ -1,7 +1,7 @@
 .projects {
   padding: 20px;
   background: #f5f6f8;
-  min-height: 100%/*vh*/;
+  min-height: 100%;
   box-sizing: border-box;
 }
 
@@ -21,15 +21,6 @@
 }
 
 .add-project {
-  /*width: 100%;
-  padding: 12px;
-  border-radius: 14px;
-  border: none;
-  background: #111827;
-  color: #fff;
-  font-weight: 600;
-  margin-bottom: 16px;*/
-
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -47,14 +38,12 @@
   box-shadow: 0 2px 5px rgba(37, 99, 235, 0.18);
   transition:
     background 0.2s ease,
-    /*border-color 0.2s ease,*/
     transform 0.15s ease,
     box-shadow 0.2s ease;
 }
 
 .add-project:hover {
   background: #1d4ed8;
-  /*border-color: #b8c9e5;*/
   box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
 }
 
@@ -68,10 +57,6 @@
   justify-content: center;
   width: 19px;
   height: 19px;
-  /*
-  border-radius: 7px;
-  background: #2563eb;
-  color: #fff;*/
   font-size: 19px;
   line-height: 1;
   font-weight: 400;
@@ -89,53 +74,6 @@
   padding: 2px 3px 8px;
 }
 
-
-/*
-.project-card {
-  display: flex;
-  justify-content: space-between;
-  background: #fff;
-  border-radius: 18px;
-  padding: 4px;
-  overflow: hidden;
-  border: 1px solid #e5e7eb;
-  box-shadow: 0 8px 20px rgba(0,0,0,.08);
-  transition: transform .15s ease;
-}
-
-.project-card:active {
-  transform: scale(0.98);
-}
-
-.photo {
-  height: 110px;
-  background: #e5e7eb;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.placeholder {
-  font-size: 13px;
-  color: #6b7280;
-}
-
-.info {
-  padding: 12px;
-  display: flex;
-  justify-content: space-around;
-}
-.project-list-scroll {
-  max-height: 400px;
-  overflow-y: auto;
-}
-*/
 @media (max-width: 600px) {
   .projects {
     padding: 14px;
@@ -143,10 +81,6 @@
 
   .projects-header {
     align-items: flex-start;
-    /*align-items: stretch;
-    flex-direction: column;
-    gap: 10px;
-    margin-bottom: 14px;*/
   }
 
   .projects-title {
@@ -157,8 +91,4 @@
     gap: 4px;
     padding: 0 8px;
   }
-/*
-  .project-list-scroll {
-    max-height: none;
-  }*/
 }
