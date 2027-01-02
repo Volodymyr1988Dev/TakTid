@@ -151,7 +151,7 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   gap: 8px;
 
-  padding: 7px 10px;
+  padding: 0px 10px;
   box-sizing: border-box;
 
   background: #fff;
