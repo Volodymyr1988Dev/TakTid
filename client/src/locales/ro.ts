@@ -84,6 +84,8 @@ export default {
     duration: "Durată",
     calendarDays: "zile calendaristice",
     inProgress: "În desfășurare",
+    fillRequiredFields: 'Vă rugăm să completați toate câmpurile obligatorii',
+    createError: 'Nu s-a putut crea proiectul. Vă rugăm să încercați din nou.',
   },
 
   auth: {

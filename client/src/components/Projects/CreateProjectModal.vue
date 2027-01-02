@@ -1,4 +1,3 @@
-
 <script setup lang="ts">
 import { ref } from 'vue'
 import api from '../../api/axios'
@@ -17,10 +16,19 @@ const address = ref('')
 const isSubmitting = ref(false)
 const errorMessage = ref('')
 
+function close() {
+  if (isSubmitting.value) return
+  emit('close')
+}
+
 async function submit() {
   if (isSubmitting.value) return
 
-  if (!city.value.trim() || !address.value.trim()) {
+  const trimmedCity = city.value.trim()
+  const trimmedAddress = address.value.trim()
+
+  if (!trimmedCity || !trimmedAddress) {
+    errorMessage.value = t('project.fillRequiredFields')
     return
   }
 
@@ -29,46 +37,33 @@ async function submit() {
 
   try {
     const { data } = await api.post('/projects', {
-      city: city.value.trim(),
-      address: address.value.trim(),
+      city: trimmedCity,
+      address: trimmedAddress,
     })
 
     emit('created', data)
     emit('close')
   } catch (error) {
-    console.error('Project creation failed:', error)
-    errorMessage.value = 'Failed to create project. Please try again.'
+    console.error('Failed to create project:', error)
+    errorMessage.value = t('project.createError')
   } finally {
     isSubmitting.value = false
-  }
-}
-
-function close() {
-  if (!isSubmitting.value) {
-    emit('close')
   }
 }
 </script>
 
 <template>
-  <div
-    class="modal-overlay"
-    @click.self="close"
-  >
+  <div class="modal-overlay" @click.self="close">
     <div
       class="modal"
       role="dialog"
       aria-modal="true"
-      :aria-label="t('project.create')"
     >
       <div class="modal-header">
-        <div>
-          <h2>{{ t('project.create') }}</h2>
-          <p>Enter the project location details.</p>
-        </div>
+        <h2>{{ t('common.addProject') }}</h2>
 
         <button
-          class="close-button"
+          class="modal-close"
           type="button"
           :disabled="isSubmitting"
           aria-label="Close"
@@ -78,37 +73,38 @@ function close() {
         </button>
       </div>
 
-      <form @submit.prevent="submit">
-        <div class="form-fields">
-          <label>
-            <span>{{ t('project.city') }}</span>
-            <input
-              v-model="city"
-              type="text"
-              :placeholder="t('project.city')"
-              required
-              maxlength="150"
-              autofocus
-            >
+      <form class="modal-form" @submit.prevent="submit">
+        <div class="form-field">
+          <label for="project-city">
+            {{ t('project.city') }}
           </label>
 
-          <label>
-            <span>{{ t('project.address') }}</span>
-            <input
-              v-model="address"
-              type="text"
-              :placeholder="t('project.address')"
-              required
-              maxlength="255"
-            >
-          </label>
+          <input
+            id="project-city"
+            v-model="city"
+            type="text"
+            :placeholder="t('project.city')"
+            :disabled="isSubmitting"
+            required
+          >
         </div>
 
-        <p
-          v-if="errorMessage"
-          class="error-message"
-          role="alert"
-        >
+        <div class="form-field">
+          <label for="project-address">
+            {{ t('project.address') }}
+          </label>
+
+          <input
+            id="project-address"
+            v-model="address"
+            type="text"
+            :placeholder="t('project.address')"
+            :disabled="isSubmitting"
+            required
+          >
+        </div>
+
+        <p v-if="errorMessage" class="modal-error">
           {{ errorMessage }}
         </p>
 
@@ -125,7 +121,7 @@ function close() {
           <button
             class="submit-button"
             type="submit"
-            :disabled="isSubmitting || !city.trim() || !address.trim()"
+            :disabled="isSubmitting"
           >
             {{
               isSubmitting
@@ -149,7 +145,7 @@ function close() {
   align-items: center;
   justify-content: center;
 
-  padding: 20px;
+  padding: 12px;
   box-sizing: border-box;
 
   background: rgba(15, 23, 42, 0.55);
@@ -161,126 +157,132 @@ function close() {
 .modal {
   width: 100%;
   max-width: 440px;
-  max-height: calc(100% - 20px);
+
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
 
   overflow-y: auto;
   overscroll-behavior: contain;
 
-  padding: 24px;
+  padding: 22px;
   box-sizing: border-box;
 
   background: #fff;
-  border-radius: 18px;
+  border-radius: 16px;
 
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.2);
 }
 
 .modal-header {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: 15px;
-  margin-bottom: 25px;
+  gap: 12px;
+
+  margin-bottom: 22px;
 }
 
 .modal-header h2 {
   margin: 0;
-  color: #111827;
-  font-size: 21px;
+  color: #1e293b;
+  font-size: 20px;
   font-weight: 700;
 }
 
-.modal-header p {
-  margin: 7px 0 0;
-  color: #64748b;
-  font-size: 13px;
-}
-
-.close-button {
+.modal-close {
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
 
   width: 34px;
   height: 34px;
 
   border: none;
-  border-radius: 9px;
-  background: #f1f5f9;
-  color: #475569;
+  border-radius: 8px;
 
-  font-size: 24px;
+  background: #f1f5f9;
+  color: #64748b;
+
+  font-size: 25px;
   cursor: pointer;
 }
 
-.close-button:hover {
+.modal-close:hover {
   background: #e2e8f0;
 }
 
-.form-fields {
+.modal-form {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
 }
 
-.form-fields label {
+.form-field {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
 }
 
-.form-fields label span {
+.form-field label {
   color: #334155;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 
-.form-fields input {
+.form-field input {
   width: 100%;
-  min-height: 46px;
-  padding: 0 13px;
+  min-height: 44px;
+  padding: 0 12px;
   box-sizing: border-box;
 
   border: 1px solid #cbd5e1;
-  border-radius: 10px;
+  border-radius: 9px;
 
   background: #fff;
   color: #1e293b;
-  font-size: 15px;
 
+  font-size: 14px;
   outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-.form-fields input:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+.form-field input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
 }
 
-.form-fields input::placeholder {
-  color: #94a3b8;
+.modal-error {
+  margin: 0;
+  color: #dc2626;
+  font-size: 13px;
 }
 
 .modal-actions {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
-  margin-top: 26px;
+
+  margin-top: 6px;
 }
 
-.cancel-button,
-.submit-button {
-  min-height: 43px;
-  padding: 0 18px;
-  border-radius: 10px;
+.modal-actions button {
+  min-height: 40px;
+  padding: 0 16px;
+
+  border-radius: 9px;
+
   font-size: 14px;
   font-weight: 600;
+
   cursor: pointer;
 }
 
+.modal-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .cancel-button {
-  border: 1px solid #dbe3ee;
+  border: 1px solid #cbd5e1;
   background: #fff;
   color: #475569;
 }
@@ -295,36 +297,16 @@ function close() {
   background: #1d4ed8;
 }
 
-.submit-button:disabled,
-.cancel-button:disabled,
-.close-button:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-.error-message {
-  margin: 15px 0 0;
-  color: #dc2626;
-  font-size: 13px;
-}
-
 @media (max-width: 480px) {
-  .modal-overlay {
-    padding: 12px;
-  }
-
   .modal {
-    padding: 20px;
-    border-radius: 15px;
-    max-height: calc(100% - 12px);
+    padding: 18px;
   }
 
   .modal-actions {
     flex-direction: column-reverse;
   }
 
-  .cancel-button,
-  .submit-button {
+  .modal-actions button {
     width: 100%;
   }
 }

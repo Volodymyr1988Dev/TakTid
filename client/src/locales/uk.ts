@@ -84,6 +84,8 @@ export default {
     duration: "Тривалість",
     calendarDays: "календарних дн.",
     inProgress: "Триває",
+    fillRequiredFields: 'Будь ласка, заповніть усі обовʼязкові поля',
+    createError: 'Не вдалося створити проєкт. Будь ласка, спробуйте ще раз.',
   },
 
   auth: {

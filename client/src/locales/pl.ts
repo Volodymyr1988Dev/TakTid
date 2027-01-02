@@ -84,6 +84,8 @@ export default {
     duration: "Czas trwania",
     calendarDays: "dni kalendarzowych",
     inProgress: "W trakcie",
+    fillRequiredFields: 'Wypełnij wszystkie wymagane pola',
+    createError: 'Nie udało się utworzyć projektu. Spróbuj ponownie.',
   },
 
   auth: {
