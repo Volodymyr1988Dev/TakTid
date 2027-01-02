@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount } from 'vue'
-//import { useProjectStore } from '../../stores/project.store';
 import type { Project } from '../../types/Project.dto'
 import { useI18n } from 'vue-i18n'
 
@@ -17,7 +16,6 @@ const emit = defineEmits<{
 }>()
 
 const openMenu = ref(false)
-//const projectStore = useProjectStore()
 const menuContainer = ref<HTMLElement | null>(null)
 function toggleMenu(e: MouseEvent) {
   e.stopPropagation()
@@ -58,41 +56,6 @@ onBeforeUnmount(() => {
   document.removeEventListener('keydown', handleEscape)
 })
 </script>
-<!--
-<template>
-  <div
-    class="project-card"
-    @click="emit('select', project)"
-  >
-    <div class="info">
-      <strong class="info-strong">{{ project.city }}  </strong>
-      <span class="space">  ➤  </span>
-      <span class="change-hint">{{ project.address }}</span>
-    </div>
-
-    <span
-      v-if="isAdmin"
-      class="dots"
-      @click="toggleMenu"
-    >
-      ⚙️
-    </span>
-
-    <ul
-      v-if="openMenu"
-      class="menu"
-    >
-      <li>{{ t('project.info') }}</li>
-      <li
-        class="danger"
-        @click="confirmDelete"
-      >
-        {{ t('common.delete') }}
-      </li>
-    </ul>
-  </div>
-</template>-->
-
 <template>
   <div class="project-card" @click="emit('select', project)">
     <div class="project-info">
