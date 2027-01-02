@@ -74,15 +74,24 @@ function onProjectCreated(project: Project) {
 
 <template>
   <div class="projects">
-    <button
-      v-if="canCreateProject"
-      class="add-project"
-      @click="createModalOpen = true"
-    >
-      {{ t('common.addProject') }}
-    </button> <!--+ Add project-->
+    <div class="projects-header">
+      <div class="projects-heading">
+        <h2>{{ t('project.title') }}</h2>
+      </div>
+
+      <button
+        v-if="canCreateProject"
+        class="add-project"
+        type="button"
+        @click="createModalOpen = true"
+      >
+        <span class="add-icon">+</span>
+        <span>{{ t('common.addProject') }}</span>
+      </button>
+    </div>
+
     <div class="project-list-scroll">
-      <div class="grid">
+      <div v-if="projects.length" class="grid">
         <ProjectCard
           v-for="p in projects"
           :key="p.id"
