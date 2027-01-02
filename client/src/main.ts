@@ -44,47 +44,6 @@ app.use(PrimeVue, {
     }
 })
 
-/*
-const auth = useAuthStore();
-
-await auth.initAuth();
-
-const APP_RESUME_THRESHOLD = 2 * 60 * 1000
-
-let hiddenAt: number | null = null
-
-document.addEventListener(
-  'visibilitychange',
-  () => {
-    if (document.visibilityState === 'hidden') {
-      hiddenAt = Date.now()
-      return
-    }
-
-    if (
-      document.visibilityState !== 'visible' ||
-      hiddenAt === null
-    ) {
-      return
-    }
-
-    const hiddenDuration =
-      Date.now() - hiddenAt
-
-    hiddenAt = null
-
-    if (hiddenDuration < APP_RESUME_THRESHOLD) {
-      return
-    }
-
-    window.dispatchEvent(new Event('app:resume'))
-  },
-)
-
-app.use(router);
-await router.isReady()
-app.mount('#app')*/
-
 const auth = useAuthStore();
 
 console.log('[STARTUP] Before auth.initAuth');
@@ -134,15 +93,3 @@ app.config.warnHandler = (message,/* instance,*/ trace) => {
 
 
 app.mount('#app');
-/*
-router.isReady()
-  .then(() => {
-    console.log('[STARTUP] Router is ready:', {
-      route: router.currentRoute.value.fullPath,
-      name: router.currentRoute.value.name,
-      matched: router.currentRoute.value.matched.length,
-    });
-  })
-  .catch((error) => {
-    console.error('[STARTUP] Router initialization failed:', error);
-  });*/
